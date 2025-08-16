@@ -1,0 +1,118 @@
+id = "evals"
+order = 16
+level = "Practitioner"
+title = "Evaluating LLM Applications"
+minutes = 50
+summary = "Measure quality with code checks, LLM judges and human review so you know whether a change actually helped."
+
+lesson = """
+LLM output is non-deterministic and open-ended, so "I tried it and it looked fine" doesn't hold up. Every prompt tweak, model swap or retrieval change can make some answers better and others worse. An **eval** is a fixed set of inputs plus a scoring method that you rerun after every change. It's the LLM equivalent of a test suite.
+
+**Building the dataset.** Start small: 20–50 realistic inputs beat 1,000 synthetic ones. Pull them from real usage, include hard and edge cases, and add every bug you find. Keep some examples held out so you don't over-tune to the set you look at.
+
+**Three ways to score**, cheapest first:
+1. **Code-based checks.** Exact match, regex, "is valid JSON", "contains the citation", numeric tolerance, unit tests on generated code. Fast, free and deterministic: use them whenever the answer has a checkable form.
+2. **LLM-as-judge.** A model grades each output against a rubric and, ideally, a reference answer. This is essential for open-ended text where many phrasings are correct. Good practice: explicit pass/fail criteria, reasoning before the verdict, structured output, and a judge at least as capable as the task.
+3. **Human review.** The ground truth, but slow and expensive. Use it to label a sample and, above all, to **validate your judge**.
+
+**Validate the judge.** An LLM judge is itself a model that can be wrong. It may favour long or confident answers, or its own style. Grade a set by hand, run the judge on the same set, and measure **judge–human agreement**. If agreement is low, fix the rubric before trusting any scores.
+
+Also measure what users feel: latency, cost per task, and refusal or error rates. For RAG, score retrieval (was the right chunk fetched?) separately from generation (was the answer faithful to it?). Frameworks like RAGAS and LangSmith help, but a Python script and a CSV go a long way.
+
+Read your outputs. Looking at 50 real responses usually teaches you more than any single metric.
+"""
+
+key_points = [
+  "An eval = fixed inputs + a scoring method, rerun after every change.",
+  "Prefer code checks; use LLM-as-judge for open-ended text; use humans for ground truth.",
+  "Validate LLM judges against human labels before trusting them.",
+]
+
+[[resources]]
+kind = "code"
+title = "LLM Evaluation example: LLM-as-judge with judge/human agreement"
+path = "resources/Python Code/LLM Evaluation"
+
+[[resources]]
+kind = "guide"
+title = "Your AI Product Needs Evals — Hamel Husain"
+url = "https://hamel.dev/blog/posts/evals/"
+
+[[resources]]
+kind = "paper"
+title = "Evaluating Large Language Models: A Comprehensive Survey (2023)"
+path = "resources/KeyPapers/Evaluating_LLMs_2023.pdf"
+
+[[resources]]
+kind = "course"
+title = "Anthropic Courses: Prompt Evaluations (GitHub)"
+url = "https://github.com/anthropics/courses"
+
+[[resources]]
+kind = "tool"
+title = "RAGAS: evaluation framework for RAG pipelines"
+url = "https://docs.ragas.io"
+
+[[quiz]]
+type = "choice"
+question = "Your task extracts invoice totals as numbers. Which scoring method should you use first?"
+choices = [
+  "Human review of every output",
+  "An LLM judge with a detailed rubric",
+  "A code check comparing the number to the expected value",
+  "Ask the model to grade itself",
+]
+answer = 2
+explain = "When the answer has a checkable form, code checks are cheaper, faster and more reliable than any judge."
+
+[[quiz]]
+type = "short"
+question = "What should you measure to check whether an LLM judge can be trusted? (two-word answer: judge–human ___)"
+accept = ["agreement", "judge-human agreement", "judge human agreement", "human agreement", "agreement rate"]
+explain = "Compare the judge's verdicts with human labels on the same items; low agreement means fix the rubric first."
+
+[[quiz]]
+type = "choice"
+question = "Which is a known bias of LLM judges?"
+choices = [
+  "They always fail long answers",
+  "They can favour longer, more confident-sounding answers even when they are wrong",
+  "They can't read JSON",
+  "They only grade in English",
+]
+answer = 1
+explain = "Verbosity and confidence bias are common; the LLM Evaluation example includes a fluent-but-empty answer to test this."
+
+[[quiz]]
+type = "choice"
+question = "For a RAG system, why score retrieval separately from generation?"
+choices = [
+  "Retrieval is never the problem",
+  "It tells you whether failures come from fetching the wrong context or from misusing the right context",
+  "Generation can't be evaluated",
+  "To double the number of metrics",
+]
+answer = 1
+explain = "Separate scores point you at the stage to fix."
+
+[[quiz]]
+type = "open"
+question = "You changed a prompt and the overall eval score went from 82% to 84%. What else would you check before shipping the change?"
+model_answer = "Whether the improvement is real and not noise: run several times or on more examples, since the outputs are non-deterministic. Look at per-case changes, as some cases may have regressed while others improved. Check held-out examples to avoid over-fitting the eval set. Check cost, latency and refusal rate. Read a sample of the changed outputs yourself, and confirm the judge's verdicts still agree with human judgement."
+explain = "A single aggregate number hides regressions, noise and trade-offs."
+
+[[activity]]
+title = "Measure an LLM judge against human labels"
+goal = "Run a judge, find where it disagrees with humans, and improve it."
+steps = [
+  "Read resources/Python Code/LLM Evaluation/readme.md and open eval_data.py. Note the 6 cases, including the traps c4 (LoRA confused with QLoRA), c5 (correct but padded) and c6 (fluent but empty).",
+  "Run `python judge_anthropic.py` and/or `python judge_ollama.py` from that folder.",
+  "Read the judge/human agreement score and each judge's reasoning, especially for any DISAGREE lines.",
+]
+experiment = [
+  "Remove the reference answer from judge_prompt() and re-run. How much does agreement drop?",
+  "Add 4 cases of your own on a topic you know well, including one subtly wrong answer.",
+  "Compare a small local judge (Ollama) with Claude on the same cases.",
+  "Build a code-checked eval instead: the Reasoning Models example scores answers automatically with problems.py.",
+]
+reflect = "Which kind of wrong answer was hardest for the judge to catch? How would you change the rubric?"

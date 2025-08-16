@@ -1,0 +1,122 @@
+id = "rag"
+order = 13
+level = "Practitioner"
+title = "Retrieval-Augmented Generation (RAG)"
+minutes = 60
+summary = "Ground model answers in your own documents by retrieving relevant passages at query time."
+
+lesson = """
+An LLM only knows what was in its training data, which is frozen at a cutoff date and never included your company wiki. You *could* fine-tune it on your documents, but that's slow and expensive, and it doesn't reliably teach facts. **Retrieval-Augmented Generation (RAG)** takes a different route: at question time, find the relevant passages and paste them into the prompt.
+
+The pipeline has two phases:
+
+    INDEX (once):     documents → split into chunks → embed each chunk → store vectors
+    QUERY (each time): question → embed → find nearest chunks → prompt = question + chunks → LLM
+
+**Embeddings** are vectors that capture meaning, so "How do I reset my password?" lands near a chunk titled "Account recovery" even with no shared words. A **vector database** (Chroma, Qdrant, pgvector, FAISS) finds the nearest vectors quickly.
+
+What makes RAG work well in practice:
+- **Chunking**: chunks that are too big dilute relevance; too small and they lose context. A few hundred tokens with some overlap is a common start.
+- **Retrieval quality is the bottleneck.** If the right chunk isn't retrieved, the LLM can't use it. Hybrid search (keywords + vectors) and a re-ranking step often help a lot.
+- **Placement matters.** "Lost in the Middle" (2023) showed models use information at the start and end of a long context better than the middle.
+- **Tell the model to stay grounded**: answer only from the provided context, say when the answer isn't there, and cite which chunk it used.
+- **Evaluate** retrieval (did we fetch the right chunk?) separately from generation (did we answer faithfully?).
+
+With million-token context windows you can sometimes skip retrieval and paste everything in. RAG still wins when the corpus is bigger than the window, when cost and latency matter, or when you need citations.
+"""
+
+key_points = [
+  "RAG = retrieve relevant chunks at query time + put them in the prompt.",
+  "Embeddings make 'similar meaning' searchable as 'nearby vectors'.",
+  "Most RAG failures are retrieval failures: measure retrieval separately.",
+]
+
+[[resources]]
+kind = "code"
+title = "RAG Pipeline examples (local BERT, OpenAI, Anthropic, Ollama)"
+path = "resources/Python Code/RAG Pipeline"
+
+[[resources]]
+kind = "paper"
+title = "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)"
+path = "resources/KeyPapers/RAG_Retrieval-Augmented_Generation_2020.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Lost in the Middle: How Language Models Use Long Contexts (2023)"
+path = "resources/KeyPapers/Lost_in_the_Middle_2023.pdf"
+
+[[resources]]
+kind = "animation"
+title = "Manim: RAG index → retrieve → generate"
+path = "resources/Manim Animations/rag_pipeline.py"
+note = "Render with: manim -ql rag_pipeline.py RAGPipeline"
+
+[[resources]]
+kind = "video"
+title = "Learn RAG From Scratch — freeCodeCamp"
+url = "https://www.youtube.com/watch?v=sVcwVQRHIc8"
+
+[[quiz]]
+type = "choice"
+question = "What problem does RAG primarily solve?"
+choices = [
+  "Making the model generate text faster",
+  "Giving the model access to information that wasn't in its training data, at query time",
+  "Reducing the number of parameters in the model",
+  "Teaching the model a new language",
+]
+answer = 1
+explain = "RAG injects relevant external knowledge into the prompt at query time, with no retraining."
+
+[[quiz]]
+type = "choice"
+question = "A user asks 'How do I get my money back?' and the right chunk is titled 'Refund policy'. Why can vector search find it even though no words overlap?"
+choices = [
+  "Vector databases search every possible synonym",
+  "Embeddings place texts with similar meaning close together in vector space",
+  "The LLM rewrites every chunk before searching",
+  "It can't; you need keyword search for this",
+]
+answer = 1
+explain = "Semantic embeddings capture meaning, so paraphrases end up as nearby vectors."
+
+[[quiz]]
+type = "short"
+question = "What is the name of the effect where LLMs make less use of information placed in the middle of a long context?"
+accept = ["lost in the middle", "lost-in-the-middle"]
+explain = "Liu et al. (2023): put the most relevant retrieved passages at the beginning or end of the context."
+
+[[quiz]]
+type = "choice"
+question = "Your RAG app gives wrong answers. You check and find the correct passage was never retrieved. What should you work on first?"
+choices = [
+  "Switch to a bigger LLM",
+  "Retrieval: chunking, embedding model, hybrid search or re-ranking",
+  "Increase the temperature",
+  "Fine-tune the LLM on the questions",
+]
+answer = 1
+explain = "If the right context never reaches the model, no LLM can use it. Fix retrieval first."
+
+[[quiz]]
+type = "open"
+question = "Your models now have a 1M-token context window. Give two reasons you might still use RAG instead of pasting all your documents into every prompt."
+model_answer = "Cost and latency: sending a million tokens on every request is slow and expensive, while retrieval sends only a few relevant chunks. Scale: the corpus may be far larger than any context window. Quality and traceability: focused context avoids distraction and 'lost in the middle' effects and makes it easy to cite sources."
+explain = "Long context and RAG are complementary. Caching and retrieval are both tools for managing what goes into the window."
+
+[[activity]]
+title = "Run and break a RAG pipeline"
+goal = "See every stage of RAG working, then find where it fails."
+steps = [
+  "Read resources/Python Code/RAG Pipeline/readme.md.",
+  "Run the local version first (no API key): `python rag_local.py` from that folder. Look at which chunks are retrieved for each question.",
+  "Run one API version (rag_anthropic.py, rag_openai.py or rag_ollama.py) and compare its answers with the local one.",
+  "Add a question whose answer is NOT in the documents. Does the model admit it doesn't know, or make something up?",
+]
+experiment = [
+  "Change the number of retrieved chunks (top-k) from 1 to 5. When does more context help, and when does it hurt?",
+  "Add an instruction to the prompt: 'If the answer is not in the context, say I don't know.' Re-run your unanswerable question.",
+  "Render the Manim animation (manim -ql rag_pipeline.py RAGPipeline) and match each step to a line of code.",
+]
+reflect = "Where in the pipeline did failures come from: chunking, retrieval or generation? How would you measure each one automatically?"

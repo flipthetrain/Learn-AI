@@ -1,0 +1,131 @@
+id = "model-selection"
+order = 11
+level = "Practitioner"
+title = "Choosing a Model: Frontier APIs vs Local Open-Weight Models"
+minutes = 45
+summary = "Trade off capability, cost, latency and privacy, and run an open-weight model on your own machine with Ollama."
+
+lesson = """
+There's no single best model, only the best one for a task, budget and set of constraints. Model names change every few months, so think in **tiers** rather than names.
+
+**Frontier API models** (Anthropic Claude, OpenAI GPT, Google Gemini) run on the provider's servers. As of December 2026 each provider offers roughly four tiers:
+- **Most capable**: the hardest reasoning, long-horizon agents (e.g. `claude-fable-5-2`)
+- **Flagship**: complex coding, agents, long documents (e.g. `claude-opus-5-5`)
+- **Balanced**: most production workloads (e.g. `claude-sonnet-5-5`)
+- **Fast and cheap**: classification, extraction, high volume (e.g. `claude-haiku-5-5`)
+
+You pay per token, roughly from cents up to tens of dollars per million tokens depending on tier, and output tokens cost more than input. You get the best quality with no GPU to manage.
+
+**Open-weight models** (Qwen, DeepSeek, gpt-oss, Llama, Gemma, Mistral, Phi, OLMo) publish their weights, so you can run them yourself. **Ollama** makes this one command: `ollama run qwen3:8b`. It also serves an OpenAI-compatible API at http://localhost:11434, so the same code can call a local or a cloud model.
+
+How to decide:
+- **Quality needed.** Start with a capable model to see what's possible, then step down tiers while quality holds.
+- **Cost.** Estimate tokens per request × requests per day × price. At high volume, self-hosting can become cheaper.
+- **Latency.** Smaller models and lower reasoning effort answer faster.
+- **Privacy and compliance.** If data must not leave your network, run locally.
+- **Customisation.** Open weights can be fine-tuned (module 17).
+- **Offline or edge use.** Small local models run on laptops and devices.
+
+Sizes matter for local models: an 8B-parameter model quantised to 4 bits needs about 5 GB of memory; a 70B model needs about 40 GB. Mixture-of-experts models (module 22) have many total parameters but use only a few per token.
+
+Benchmarks help shortlist models, but your own eval on your own data (module 16) is what decides.
+"""
+
+key_points = [
+  "Think in tiers (most capable / flagship / balanced / cheap), not model names, which change fast.",
+  "APIs: best quality, no infrastructure, pay per token. Local open weights: privacy, control, fine-tuning.",
+  "Start capable, then step down tiers while your own evals still pass.",
+]
+
+[[resources]]
+kind = "guide"
+title = "README: Model Selection & Cost Guidance (tier table, open-weight table)"
+path = "README.md"
+
+[[resources]]
+kind = "guide"
+title = "Claude models overview (official, current names and prices)"
+url = "https://platform.claude.com/docs/en/models/overview"
+
+[[resources]]
+kind = "guide"
+title = "OpenAI models (official list)"
+url = "https://developers.openai.com/api/docs/models"
+
+[[resources]]
+kind = "guide"
+title = "Gemini models (official list)"
+url = "https://aistudio.google.com/docs/models"
+
+[[resources]]
+kind = "tool"
+title = "Ollama model library"
+url = "https://ollama.com/library"
+
+[[resources]]
+kind = "benchmark"
+title = "Artificial Analysis: independent speed, quality and price comparisons"
+url = "https://artificialanalysis.ai"
+
+[[resources]]
+kind = "video"
+title = "Ollama Course: Build AI Apps Locally — freeCodeCamp"
+url = "https://www.youtube.com/watch?v=GWB9ApTPTv4"
+
+[[quiz]]
+type = "choice"
+question = "A hospital must process patient notes and is not allowed to send the data to any third party. What's the most appropriate choice?"
+choices = [
+  "The most capable frontier API model",
+  "A self-hosted open-weight model running inside their own network",
+  "Whichever model scores highest on a public benchmark",
+  "A free online chatbot",
+]
+answer = 1
+explain = "Privacy and compliance requirements are a primary reason to run open-weight models locally."
+
+[[quiz]]
+type = "choice"
+question = "You need to classify 10 million short support tickets per day into 5 categories. Where should you start testing?"
+choices = [
+  "The most capable tier: quality is all that matters",
+  "A fast, cheap tier (or a small local model), checked against an eval",
+  "A video-generation model",
+  "Fine-tune a 400B model from scratch",
+]
+answer = 1
+explain = "Simple, high-volume tasks are what cheap tiers are for. Verify quality with an eval before committing."
+
+[[quiz]]
+type = "short"
+question = "Which tool lets you download and run open-weight models locally with a single command such as `run qwen3:8b`?"
+accept = ["ollama"]
+explain = "Ollama also exposes a local OpenAI-compatible API on port 11434."
+
+[[quiz]]
+type = "choice"
+question = "Roughly how much memory does an 8B-parameter model need when quantised to 4 bits?"
+choices = ["About 500 MB", "About 5 GB", "About 50 GB", "About 500 GB"]
+answer = 1
+explain = "8 billion parameters × 0.5 bytes ≈ 4 GB, plus overhead for the KV cache and runtime: about 5 GB."
+
+[[quiz]]
+type = "open"
+question = "Why does this course recommend thinking in model tiers instead of memorising model names?"
+model_answer = "Model names and versions change every few months, while the trade-off structure stays the same: each provider offers a most capable tier, a flagship, a balanced mid tier and a fast cheap tier. Choosing by tier and then checking the provider's current list keeps decisions valid as models are replaced."
+explain = "The README's model table is dated for the same reason: it will go stale, but the tiers won't."
+
+[[activity]]
+title = "Run a local model and race it against an API model"
+goal = "Experience the quality, speed and cost trade-off yourself."
+steps = [
+  "Install Ollama from https://ollama.com and run `ollama pull qwen3:8b`, then `ollama run qwen3:8b`.",
+  "Ask it 3 prompts: a factual question, a short coding task, and a tricky reasoning question (try one from resources/Python Code/Reasoning Models/problems.py).",
+  "Ask the same 3 prompts to a frontier model (any chatbot or API).",
+  "Record for each: was it correct, how long did it take, and roughly what would it cost per 1,000 requests?",
+]
+experiment = [
+  "Run the Structured Output or RAG Ollama scripts (structured_ollama.py, rag_ollama.py) against two local models of different sizes.",
+  "Try a smaller model (e.g. a 1–4B one) and find a task where it is good enough.",
+]
+reflect = "For which of your own use cases would you choose local, and for which an API? What would change your mind?"

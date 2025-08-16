@@ -1,0 +1,139 @@
+id = "tokens-and-embeddings"
+order = 7
+level = "Undergraduate"
+title = "Tokens and Embeddings: Turning Text into Vectors"
+minutes = 75
+summary = "How text becomes token IDs with Byte-Pair Encoding, and how tokens become vectors that capture meaning, from Word2Vec to contextual embeddings."
+
+lesson = """
+A neural network only processes numbers, so the first job of any language model is to turn text into vectors. That takes two steps.
+
+**Step 1: tokenization.** Text is split into **tokens**, units from a fixed vocabulary, each with an integer ID. Splitting into whole words fails on rare words, typos and new names; splitting into single characters makes sequences very long. Modern models use **subword** tokenization, almost always **Byte-Pair Encoding (BPE)** or a close relative:
+1. Start with every character (or byte) as its own token.
+2. Count every adjacent pair in a large training corpus.
+3. Merge the most frequent pair into a new token, and record the merge rule.
+4. Repeat until the vocabulary reaches the target size (typically 30k–200k tokens).
+
+Common words become single tokens; rare words split into familiar pieces ("tokenization" might become "token" + "ization"). Working on bytes means any string, in any language or emoji, can be encoded. Tokenization explains many LLM quirks: they struggle to count letters in "strawberry" because they never see individual letters, arithmetic suffers when numbers split oddly, and non-English text often costs more tokens. API prices and context limits are counted in tokens too; in English one token is roughly ¾ of a word.
+
+**Step 2: embeddings.** Each token ID indexes a row in a learned **embedding matrix**, giving a dense vector of a few hundred to several thousand numbers. These vectors are trained so that tokens used in similar contexts end up nearby, following the *distributional hypothesis*: "you shall know a word by the company it keeps."
+- **Bengio et al. (2003)** introduced learned word vectors inside a neural language model.
+- **Word2Vec (Mikolov et al., 2013)** made it cheap: train shallow models to predict a word from its neighbours (CBOW) or the neighbours from a word (skip-gram). The vectors showed surprising structure: vector("king") − vector("man") + vector("woman") ≈ vector("queen").
+
+**Static vs contextual embeddings.** Word2Vec gives each word one vector, so "dog" (pet), "dog" (a bad car) and "dog" (an insult) share a representation. Transformer models such as BERT and GPT produce **contextual** embeddings: after the token passes through attention layers, its vector depends on the surrounding sentence. That is what the Semantic Encoding example in this repo demonstrates. Embedding models built this way power semantic search and RAG (module 13).
+"""
+
+key_points = [
+  "Text → tokens (BPE subwords) → token IDs → embedding vectors.",
+  "BPE repeatedly merges the most frequent adjacent pair; it handles any string and keeps vocabularies manageable.",
+  "Word2Vec learned static word vectors with meaningful geometry; transformers produce contextual vectors that depend on the sentence.",
+  "Many LLM quirks (letter counting, arithmetic, cost per language) come from tokenization.",
+]
+
+[[resources]]
+kind = "animation"
+title = "Manim: BPE merges turning characters into tokens"
+path = "resources/Manim Animations/tokenization_bpe.py"
+note = "Render with: manim -ql tokenization_bpe.py TokenizationBPE (setup in the Manim Animations readme)."
+
+[[resources]]
+kind = "video"
+title = "Let's build the GPT Tokenizer — Andrej Karpathy"
+url = "https://www.youtube.com/watch?v=zduSFxRajkE"
+
+[[resources]]
+kind = "paper"
+title = "Efficient Estimation of Word Representations in Vector Space (Word2Vec, 2013)"
+path = "resources/KeyPapers/Efficient_Estimation_of_Word_Representations_in_Vector_Space_2013.pdf"
+
+[[resources]]
+kind = "paper"
+title = "A Neural Probabilistic Language Model (Bengio et al., 2003)"
+path = "resources/KeyPapers/A_Neural_Probabilistic_Language_Model_2003.pdf"
+
+[[resources]]
+kind = "code"
+title = "Semantic Encoding: contextual vectors for 'dog' in three senses (BERT, OpenAI, Voyage, Azure, AWS, Ollama)"
+path = "resources/Python Code/Semantic Encoding"
+
+[[quiz]]
+type = "choice"
+question = "Why do modern LLMs use subword tokens instead of whole words?"
+choices = [
+  "Subwords are easier for humans to read",
+  "They keep the vocabulary manageable while still being able to represent rare and new words",
+  "Whole-word tokenization is patented",
+  "Subwords make the model forget less",
+]
+answer = 1
+explain = "Subwords balance vocabulary size against sequence length and never hit an 'unknown word'."
+
+[[quiz]]
+type = "choice"
+question = "In each training step of BPE, which pair gets merged into a new token?"
+choices = [
+  "A random pair",
+  "The most frequent adjacent pair in the corpus",
+  "The longest pair",
+  "The pair that appears in the most different languages",
+]
+answer = 1
+explain = "BPE greedily merges the most frequent adjacent pair, records the merge rule, and repeats."
+
+[[quiz]]
+type = "short"
+question = "Complete the famous Word2Vec analogy: vector('king') − vector('man') + vector('woman') ≈ vector('?')"
+accept = ["queen"]
+explain = "Word2Vec embeddings encode relationships as consistent vector directions."
+
+[[quiz]]
+type = "choice"
+question = "Why do many LLMs have trouble counting the letter 'r' in 'strawberry'?"
+choices = [
+  "They were never trained on the word strawberry",
+  "They see subword tokens, not individual letters",
+  "Counting is impossible for neural networks",
+  "The word is too long for the context window",
+]
+answer = 1
+explain = "'strawberry' may be just a few tokens; the letters inside them are not directly visible to the model."
+
+[[quiz]]
+type = "short"
+question = "What kind of embedding gives the word 'dog' a different vector in 'my dog is loyal' versus 'that car is a dog'? (one word)"
+accept = ["contextual", "contextualized", "contextualised", "context-dependent", "dynamic"]
+explain = "Contextual embeddings from transformers depend on the surrounding sentence; Word2Vec-style static embeddings don't."
+
+[[quiz]]
+type = "open"
+question = "A user says your app is twice as expensive for their Hindi documents as for English ones of the same length. Using what you learned about tokenization, explain a likely reason."
+model_answer = "API cost is per token, and tokenizers are trained mostly on English-heavy data, so their BPE merges favour English character sequences. Hindi text is split into many more, smaller tokens (sometimes individual bytes), so the same content needs more tokens, which costs more and uses more of the context window."
+explain = "Tokenizer efficiency varies a lot by language and domain (code, maths, other scripts)."
+
+[[activity]]
+title = "Compare contextual embeddings for 'dog'"
+goal = "See context change a word's vector."
+steps = [
+  "Read resources/Python Code/Semantic Encoding/readme.md: the toy feature vectors and the three sentences.",
+  "From that folder run `python bert_example.py` (local; downloads bert-base-uncased on first run). It prints cosine similarities between the three senses of 'dog'.",
+  "Run `python bert_example_plot.py` to visualise the vectors.",
+  "If you have an API key or Ollama, run the matching provider script (for example ollama_example.py) and compare.",
+]
+experiment = [
+  "Edit the sentences list in bert_example.py: add 'The puppy is a loyal pet.' Do you expect it to be closer to sentence 1 or 2?",
+  "Replace 'dog' with 'bank' in two senses (river bank, savings bank) and adjust the token lookup to match.",
+]
+reflect = "The similarities are all fairly high even across meanings. Why might the vectors still share a lot in common?"
+
+[[activity]]
+title = "Train a tiny BPE by hand and in code"
+goal = "Understand exactly what a merge rule is."
+steps = [
+  "On paper: corpus = 'low low low lower lowest'. Split into characters, count adjacent pairs, merge the most frequent, and repeat 3 times. Which tokens appear?",
+  "Watch the first 30 minutes of Karpathy's tokenizer video and compare his merge loop with your hand version.",
+  "If you have manim set up, render the BPE animation: `manim -ql tokenization_bpe.py TokenizationBPE` from resources/Manim Animations.",
+]
+experiment = [
+  "If you have `pip install tiktoken`: compare len(enc.encode(text)) for the same sentence in English, another language, and Python code.",
+]
+reflect = "Which merges happened first and why? How does this explain 'lower' and 'lowest' sharing a token?"

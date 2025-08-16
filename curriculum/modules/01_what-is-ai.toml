@@ -1,0 +1,110 @@
+id = "what-is-ai"
+order = 1
+level = "High School"
+title = "What Is AI? Machine Learning and LLMs in Plain English"
+minutes = 30
+summary = "The big picture: AI vs machine learning vs deep learning, and what a large language model actually does."
+
+lesson = """
+**Artificial intelligence** is the broad goal of building systems that do things we'd call intelligent: recognising images, translating languages, answering questions, planning.
+
+For decades people tried to write intelligence down as rules ("if the email contains 'free money', mark it spam"). That breaks down fast: the world has too many cases. **Machine learning** flips the approach. Instead of writing the rules, you show the computer lots of examples and let it *learn* the pattern. A spam filter trained on a million labelled emails works far better than any rule list.
+
+**Deep learning** is machine learning with **neural networks**: layers of simple maths units whose connection strengths ("weights") are adjusted, a tiny bit at a time, to reduce mistakes on the examples. Stack enough layers and feed in enough data and these networks learn remarkably rich patterns.
+
+A **large language model (LLM)** such as Claude, GPT or Gemini is a very large neural network trained on a huge amount of text with one simple objective: **predict the next token** (a word or piece of a word). To get good at predicting the next word in physics textbooks, code and novels, the model has to pick up grammar, facts, and some reasoning. A second training stage then teaches it to follow instructions and be helpful.
+
+Three ideas to carry through the rest of this course:
+- Models learn from **data**, not rules, so their behaviour reflects their training data, including its gaps and biases.
+- An LLM generates text **one token at a time**, each time picking from a probability distribution. That's why the same question can get different answers.
+- "Learning" means **adjusting numbers (weights) to reduce error**. Everything else is engineering to make that work at scale.
+"""
+
+key_points = [
+  "AI ⊃ machine learning ⊃ deep learning ⊃ LLMs.",
+  "Machine learning learns patterns from examples instead of hand-written rules.",
+  "An LLM is a neural network trained to predict the next token, then tuned to follow instructions.",
+]
+
+[[resources]]
+kind = "video"
+title = "Large Language Models explained briefly — 3Blue1Brown (8 min)"
+url = "https://www.youtube.com/watch?v=LPZh9BOjkQs"
+
+[[resources]]
+kind = "video"
+title = "How Machines Learn — CGP Grey"
+url = "https://www.youtube.com/watch?v=R9OHn5ZF4Uo"
+
+[[resources]]
+kind = "course"
+title = "Elements of AI — University of Helsinki (free)"
+url = "https://www.elementsofai.com/"
+
+[[resources]]
+kind = "guide"
+title = "README: High School Level"
+path = "README.md"
+note = "See the 'Introduction to AI Concepts' section."
+
+[[quiz]]
+type = "choice"
+question = "Which statement best describes machine learning?"
+choices = [
+  "Programmers write detailed if/then rules for every situation",
+  "A system learns patterns from examples instead of being given explicit rules",
+  "A computer that is conscious and understands the world like a person",
+  "Any program that uses a lot of data",
+]
+answer = 1
+explain = "Machine learning replaces hand-written rules with patterns learned from example data."
+
+[[quiz]]
+type = "choice"
+question = "What is the core training objective of a large language model during pre-training?"
+choices = [
+  "Answer questions correctly",
+  "Translate between languages",
+  "Predict the next token in a piece of text",
+  "Search the internet for facts",
+]
+answer = 2
+explain = "Pre-training is next-token prediction on huge amounts of text; helpful question-answering comes from a later instruction-tuning stage."
+
+[[quiz]]
+type = "short"
+question = "What are the adjustable numbers inside a neural network that change during training called?"
+accept = ["weights", "weight", "parameters", "parameter"]
+explain = "Weights (also called parameters) are nudged during training to reduce error. Modern LLMs have billions of them."
+
+[[quiz]]
+type = "choice"
+question = "Why can the same question to an LLM produce different answers on different tries?"
+choices = [
+  "The model is retrained between your questions",
+  "The model samples each next token from a probability distribution",
+  "The internet changed in between",
+  "LLMs are random number generators",
+]
+answer = 1
+explain = "Generation samples from a probability distribution over the next token, so outputs vary unless you force the most likely token every time."
+
+[[quiz]]
+type = "open"
+question = "In your own words: why might a model trained on internet text repeat biases or mistakes found on the internet?"
+model_answer = "Because a model learns patterns from its training data rather than from rules about what is true or fair. If the data over-represents a viewpoint, contains stereotypes, or repeats errors, the model learns those patterns too, and predicting likely text means reproducing them."
+explain = "Data in, behaviour out: this is why data curation, evaluation and alignment training matter so much."
+
+[[activity]]
+title = "Watch a model predict the next word"
+goal = "Build intuition for next-token prediction."
+steps = [
+  "Open any chatbot (Claude, ChatGPT, Gemini) or run `ollama run qwen3:8b` if you have Ollama.",
+  "Ask: 'Complete this sentence with one word: The capital of France is'. Then ask: 'Complete with one word: My favourite food is'.",
+  "Regenerate each answer 3 times. Note which one stays the same and which one changes.",
+]
+experiment = [
+  "Ask the model to list 5 possible next words for 'The cat sat on the' with a rough probability for each.",
+  "Ask a question about a very recent event and see how the model handles knowledge it may not have.",
+]
+reflect = "Why does the first prompt give a stable answer and the second a varying one? What does that tell you about the probability distribution behind each?"

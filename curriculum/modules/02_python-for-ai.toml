@@ -1,0 +1,142 @@
+id = "python-for-ai"
+order = 2
+level = "High School"
+title = "Python and NumPy: The Language of AI"
+minutes = 45
+summary = "Why Python dominates AI, how to set up a clean environment, and the NumPy array basics every later module uses."
+
+lesson = """
+Almost all modern AI work happens in **Python**. Python isn't the fastest language, but it is easy to read, and the heavy maths runs inside libraries written in C, C++ and CUDA. You write a short readable line; a highly optimised library does the billions of multiplications.
+
+The libraries you will meet in this course:
+- **NumPy**: fast arrays of numbers. The foundation of everything else.
+- **pandas** and **matplotlib**: tables of data and plots.
+- **PyTorch** (and Hugging Face **transformers**): building and running neural networks.
+- **openai**, **anthropic**, **requests**: talking to model APIs and local servers like Ollama.
+
+**Virtual environments.** Each project should have its own isolated set of packages, so upgrading a library for one project doesn't break another. Create one with `python3 -m venv .venv`, activate it (`source .venv/bin/activate` on Linux/macOS, `.venv\\Scripts\\activate` on Windows), and install packages into it with pip. This repo includes `resources/Python Code/imports.py`, which checks for and installs every dependency the examples need (and `setup.sh` / `setup.bat`, which also create the venv).
+
+**NumPy arrays** are the most important idea in this module. An array holds many numbers of the same type and lets you operate on all of them at once:
+
+    import numpy as np
+    x = np.array([1.0, 2.0, 3.0])
+    x * 2          # array([2., 4., 6.])  no loop needed
+    x.shape        # (3,)
+    W = np.random.randn(2, 3)   # a 2x3 matrix of random numbers
+    W @ x          # matrix-vector product, shape (2,)
+
+Operating on whole arrays at once is called **vectorisation**. It is far faster than a Python `for` loop because the work happens in compiled code. Neural networks are, at heart, long chains of these array operations, so being comfortable with shapes like `(batch, features)` will make every later module easier.
+
+**Broadcasting** lets NumPy combine arrays of different shapes sensibly: adding a shape `(3,)` bias to a `(100, 3)` matrix adds it to every row. Most "shape mismatch" errors you will hit come from broadcasting not lining up the way you expected, so print `.shape` often.
+"""
+
+key_points = [
+  "Python is the glue; the maths runs in optimised C/CUDA libraries like NumPy and PyTorch.",
+  "Use a virtual environment per project; this repo's imports.py installs all example dependencies.",
+  "Vectorised NumPy operations replace slow Python loops, and .shape is your best debugging tool.",
+]
+
+[[resources]]
+kind = "code"
+title = "imports.py: install all dependencies for the repo's examples"
+path = "resources/Python Code/imports.py"
+note = "Activate a venv first, then run: python imports.py"
+
+[[resources]]
+kind = "code"
+title = "setup.sh / setup.bat: create the venv and install everything"
+path = "resources/Python Code/setup.sh"
+
+[[resources]]
+kind = "book"
+title = "Think Python, 3rd edition (free online)"
+url = "https://greenteapress.com/wp/think-python-3rd-edition/"
+
+[[resources]]
+kind = "video"
+title = "Python NumPy Tutorial for Beginners — freeCodeCamp"
+url = "https://www.youtube.com/watch?v=QUT1VHiLmmI"
+
+[[resources]]
+kind = "video"
+title = "Python Full Course for Beginners — Programming with Mosh"
+url = "https://www.youtube.com/watch?v=_uQrJ0TkZlc"
+
+[[quiz]]
+type = "choice"
+question = "Why is Python fast enough for AI even though Python itself is a relatively slow language?"
+choices = [
+  "Python code is automatically converted to GPU code",
+  "The heavy numerical work runs inside optimised libraries written in C/C++/CUDA",
+  "AI models are small, so speed doesn't matter",
+  "Python is actually the fastest programming language",
+]
+answer = 1
+explain = "Python orchestrates; libraries like NumPy and PyTorch execute the maths in compiled, often GPU-accelerated code."
+
+[[quiz]]
+type = "choice"
+question = "What is the main purpose of a virtual environment (venv)?"
+choices = [
+  "To run Python inside a virtual machine for security",
+  "To make Python code run faster",
+  "To keep each project's installed packages isolated from other projects",
+  "To connect to cloud GPUs",
+]
+answer = 2
+explain = "A venv gives a project its own package set, so dependency versions don't clash between projects."
+
+[[quiz]]
+type = "short"
+question = "If W has shape (2, 3) and x has shape (3,), what is the shape of W @ x? (write it like (a,) or (a, b))"
+accept = ["(2,)", "(2)", "2", "(2, )"]
+explain = "A (2x3) matrix times a length-3 vector gives a length-2 vector: the inner dimensions (3 and 3) must match and disappear."
+
+[[quiz]]
+type = "short"
+question = "What is the term for replacing an explicit Python loop with a single whole-array NumPy operation?"
+accept = ["vectorisation", "vectorization", "vectorizing", "vectorising", "vectorized", "vectorised"]
+explain = "Vectorisation pushes the loop into compiled code, often making it 10-100x faster."
+
+[[quiz]]
+type = "choice"
+question = "You add a bias array of shape (3,) to a data matrix of shape (100, 3). What happens?"
+choices = [
+  "An error: the shapes are different",
+  "The bias is added to every one of the 100 rows (broadcasting)",
+  "Only the first row gets the bias",
+  "The result has shape (103, 3)",
+]
+answer = 1
+explain = "Broadcasting stretches the (3,) array across all 100 rows. This is exactly how neural network biases are added to a batch."
+
+[[quiz]]
+type = "open"
+question = "Explain in your own words why printing array shapes is such a useful habit when writing neural-network code."
+model_answer = "Neural networks are chains of matrix and array operations, and each operation requires compatible shapes. Most bugs show up as shape mismatches or, worse, silent broadcasting that produces the wrong shape. Printing .shape at each step lets you check that data flows through as (batch, features) the way you intend and catch errors early."
+explain = "Shape-checking is the single most effective debugging habit in deep learning."
+
+[[activity]]
+title = "Set up the repo's Python environment"
+goal = "Get every example in this repo ready to run."
+steps = [
+  "From resources/Python Code/, create and activate a venv: `python3 -m venv .venv` then `source .venv/bin/activate` (Windows: `.venv\\Scripts\\activate`). Or run `bash setup.sh` / `setup.bat`, which does this for you.",
+  "Run `python imports.py`. It checks each package and installs anything missing.",
+  "Start a Python shell (`python`) and run `import numpy as np; print(np.__version__)` to confirm NumPy works.",
+]
+reflect = "Which packages took longest to install? (Usually torch and transformers: they ship large compiled binaries.)"
+
+[[activity]]
+title = "Loops vs vectorisation"
+goal = "Feel the speed difference for yourself."
+steps = [
+  "In a Python shell: `import numpy as np, time; x = np.random.rand(1_000_000)`.",
+  "Time a loop: `t=time.time(); s=0` then `for v in x: s += v*v` then `print(time.time()-t)`.",
+  "Time the vectorised version: `t=time.time(); s=np.dot(x, x); print(time.time()-t)`.",
+  "Compare the two times and check both give (almost) the same answer.",
+]
+experiment = [
+  "Create W = np.random.randn(4, 3) and x = np.random.randn(3). Predict the shape of W @ x and x @ W.T before running them. Then try x @ W and read the error.",
+  "Add a (3,) array to a (5, 3) array, then to a (3, 5) array. Which one fails and why?",
+]
+reflect = "How many times faster was the vectorised version? A neural network does this kind of operation billions of times."

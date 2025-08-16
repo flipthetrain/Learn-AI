@@ -1,0 +1,136 @@
+id = "neural-networks"
+order = 5
+level = "Undergraduate"
+title = "Neural Networks and Backpropagation"
+minutes = 90
+summary = "Neurons, layers, activations, loss and gradient descent, built up to a working network that learns XOR."
+
+lesson = """
+A **neuron** takes a vector of inputs, computes a weighted sum plus a bias, z = w·x + b, and passes it through a non-linear **activation function** a = σ(z). Stack many neurons side by side and you get a **layer**: a = σ(Wx + b). Stack layers and you get a **multi-layer perceptron (MLP)**, the simplest deep network.
+
+**Why non-linearity matters.** Without activation functions, any stack of layers collapses into a single linear function, since W₂(W₁x) = (W₂W₁)x. The classic proof is **XOR**: output 1 when exactly one input is 1. No straight line separates XOR's points, so no single linear neuron can learn it, which famously stalled neural-network research in 1969 (Minsky & Papert). One hidden layer with a non-linearity solves it by bending the input space so the classes become separable. Common activations: **sigmoid** (squashes to 0–1, used in the XOR example here), **tanh**, and **ReLU** (max(0, z)), plus smooth variants like **GELU/SwiGLU** used in modern transformers.
+
+**Learning has four steps, repeated many times:**
+1. **Forward pass**: push a batch of inputs through the network to get predictions.
+2. **Loss**: measure how wrong the predictions are (mean squared error, or cross-entropy for classification).
+3. **Backward pass (backpropagation)**: use the chain rule to compute the gradient of the loss with respect to every weight, layer by layer from the output back to the input.
+4. **Update**: nudge every weight a little against its gradient, w ← w − η·∂L/∂w.
+
+Each pass over the whole dataset is an **epoch**. In practice we update on small random **mini-batches** rather than the whole dataset (**stochastic gradient descent**), which is faster and adds helpful noise.
+
+**Things that go wrong.** Small networks can get stuck in poor solutions depending on their random initial weights. Sigmoid activations saturate (their slope approaches 0 for large |z|), shrinking gradients as they flow backwards, the **vanishing gradient** problem, which is one reason ReLU-family activations and residual connections (next module) took over. And a learning rate that is too high makes the loss oscillate or explode.
+
+Andrej Karpathy's *micrograd* video builds an autograd engine and a small MLP from scratch in about two hours. It is the best way to make backpropagation feel concrete.
+"""
+
+key_points = [
+  "Neuron: z = w·x + b, then a non-linear activation; layers are matrix versions of this.",
+  "Without non-linear activations, deep networks collapse to one linear map and can't learn XOR.",
+  "Training loop: forward → loss → backprop (chain rule) → gradient-descent update.",
+  "Vanishing gradients and bad learning rates are the classic failure modes.",
+]
+
+[[resources]]
+kind = "code"
+title = "XOR Neural Network: a 2-2-1 sigmoid network trained with backprop in NumPy"
+path = "resources/Python Code/XOR Neural Network"
+note = "xor_nn.py trains and saves csv/; xor_nn_plot.py plots the result."
+
+[[resources]]
+kind = "video"
+title = "The spelled-out intro to neural networks and backpropagation: building micrograd — Andrej Karpathy"
+url = "https://www.youtube.com/watch?v=VMj-3S1tku0"
+
+[[resources]]
+kind = "video"
+title = "Neural Networks — 3Blue1Brown (playlist)"
+url = "https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi"
+
+[[resources]]
+kind = "video"
+title = "MIT 6.S191: Introduction to Deep Learning (playlist)"
+url = "https://www.youtube.com/playlist?list=PLtBw6njQRU-rwp5__7C0oIVt26ZgjG9NI"
+
+[[resources]]
+kind = "paper"
+title = "A Neural Probabilistic Language Model (Bengio et al., 2003): an early neural network for language"
+path = "resources/KeyPapers/A_Neural_Probabilistic_Language_Model_2003.pdf"
+
+[[quiz]]
+type = "choice"
+question = "Why can't a single linear neuron learn XOR?"
+choices = [
+  "XOR needs more than two inputs",
+  "XOR's positive and negative examples can't be separated by a straight line",
+  "Single neurons can only output 0",
+  "XOR requires a recurrent network",
+]
+answer = 1
+explain = "XOR isn't linearly separable. A hidden layer with a non-linear activation reshapes the space so it becomes separable."
+
+[[quiz]]
+type = "choice"
+question = "What happens if you remove all activation functions from a 10-layer network?"
+choices = [
+  "It becomes more powerful",
+  "It trains faster but is equally expressive",
+  "It collapses to a single linear transformation, no more expressive than one layer",
+  "It can no longer be trained with gradients",
+]
+answer = 2
+explain = "A product of matrices is just another matrix, so stacked linear layers equal one linear layer."
+
+[[quiz]]
+type = "short"
+question = "What is one full pass over the entire training dataset called?"
+accept = ["epoch", "an epoch", "epochs"]
+explain = "Training runs for many epochs; each epoch is split into mini-batch update steps."
+
+[[quiz]]
+type = "choice"
+question = "Put the steps of one training iteration in the right order."
+choices = [
+  "Update weights → forward pass → loss → backprop",
+  "Forward pass → loss → backpropagation → update weights",
+  "Backpropagation → forward pass → update → loss",
+  "Loss → forward pass → update → backpropagation",
+]
+answer = 1
+explain = "Predict, measure the error, compute gradients, then step."
+
+[[quiz]]
+type = "short"
+question = "What is the name of the problem where gradients shrink toward zero as they are propagated back through many saturating layers?"
+accept = ["vanishing gradient", "vanishing gradients", "the vanishing gradient problem", "vanishing gradient problem"]
+explain = "Sigmoid/tanh slopes are below 1 and near 0 when saturated, so repeated multiplication shrinks gradients. ReLU, careful initialisation and residual connections all help."
+
+[[quiz]]
+type = "open"
+question = "The XOR example in this repo reaches 100% accuracy with seed 42 but stalls at about 80% with some other seeds (for example seed 3). Explain why this can happen and name one change that would make it more reliable."
+model_answer = "With only 2 hidden sigmoid units, the loss surface has poor local minima and flat saturated regions, so from some random initialisations gradient descent gets stuck, for example solving three of the four XOR cases. Fixes include more hidden units, a different random seed or initialisation, a higher learning rate or more epochs, or a better optimizer such as Adam, or ReLU/tanh activations."
+explain = "Initialisation and capacity matter. Overparameterised networks are much easier to optimise, one reason modern models are so large."
+
+[[activity]]
+title = "Train the XOR network and read its weights"
+goal = "See a network learn a problem a linear model cannot."
+steps = [
+  "Open resources/Python Code/XOR Neural Network/xor_nn.py and read the SimpleXORNet class: find forward(), backward() and the update lines.",
+  "From that folder run `python xor_nn.py`. Watch the loss printed every 1000 epochs and note the final accuracy.",
+  "Run `python xor_nn_plot.py` to plot the network from csv/xor_nn_weights.csv and look at the learned weights.",
+  "Match each line of backward() to a chain-rule step: dz2 (output error), dW2, dz1 (error pushed back through W2 and the sigmoid derivative), dW1.",
+]
+experiment = [
+  "Change self.lr from 0.1 to 1.0 and re-run. Does it converge faster? Try 10.0.",
+  "Change the seed in np.random.seed(42) to 1, 2, 3 and 7. Does accuracy always reach 100%? (Seed 3 gets stuck: can a higher learning rate or more hidden units rescue it?)",
+  "Change the hidden layer from 2 to 4 units (W1 to shape (2, 4), b1 to (1, 4), W2 to (4, 1)). Is training more reliable?",
+]
+reflect = "Which change made the biggest difference, and why do you think larger networks are easier to train?"
+
+[[activity]]
+title = "Build micrograd (optional, about 2 hours)"
+goal = "Implement backpropagation yourself."
+steps = [
+  "Watch Karpathy's 'building micrograd' video (resource 2) and code along.",
+  "Use your micrograd MLP to learn XOR and compare it with the NumPy version in this repo.",
+]
+reflect = "What does an autograd engine automate that xor_nn.py's backward() does by hand?"

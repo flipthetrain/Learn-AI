@@ -1,0 +1,15 @@
+# Local tooling / environments
+.claude/
+CLAUDE.md
+.venv/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Script error logs (all examples write <script>_exceptions.txt)
+*_exceptions.txt
+
+# learn.py progress and logs
+.learn_progress.json
+learn_exceptions.txt

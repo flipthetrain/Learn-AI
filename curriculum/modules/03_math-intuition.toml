@@ -1,0 +1,118 @@
+id = "math-intuition"
+order = 3
+level = "High School"
+title = "Math Intuition: Functions, Vectors and Probability"
+minutes = 40
+summary = "The three mathematical ideas behind all of AI, explained with pictures and everyday examples instead of heavy notation."
+
+lesson = """
+You don't need advanced maths to understand how AI works, but three ideas come up constantly.
+
+**1. Functions: input in, output out.** A function maps an input to an output, like f(x) = 2x + 1. A trained model is just a very large function: an image goes in, the label "cat" comes out; a sentence goes in, a probability for each possible next word comes out. "Training" means searching for the function's settings (its *parameters*) that make its outputs match the examples. The simplest case is fitting a line, y = w·x + b: learning means finding the best w (slope) and b (intercept) for the data points.
+
+**2. Vectors: lists of numbers that describe things.** A vector is an ordered list of numbers, like [3, 4]. You can draw a 2-number vector as an arrow on a grid. AI represents *everything* as vectors: a pixel colour is [red, green, blue]; a word can be a list of 1,000+ numbers capturing its meaning. Two important operations:
+- **Length** (how big): for [3, 4] it is 5, by Pythagoras.
+- **Similarity** (how much two vectors point the same way). Vectors pointing in similar directions represent similar things. This is how search engines and chatbots find related meanings: "king" and "queen" point in similar directions, "king" and "banana" don't.
+
+**3. Probability: describing uncertainty.** A probability is a number from 0 (impossible) to 1 (certain), and the probabilities of all possible outcomes add to 1. A language model never "knows" the next word. It outputs a **probability distribution**: maybe "Paris" 0.92, "Lyon" 0.03, and thousands of other words sharing the rest. Generating text means *sampling* from that distribution, which is why answers can vary.
+
+**Putting it together:** a model is a function that turns input vectors into output probabilities, and training adjusts its parameters so that the right answers get high probability. Every later module is a more detailed version of that sentence.
+"""
+
+key_points = [
+  "A model is a function; training finds the parameter settings that fit the examples.",
+  "Everything (words, images, sounds) is represented as vectors, and similar things get similar vectors.",
+  "Models output probability distributions that sum to 1; text generation samples from them.",
+]
+
+[[resources]]
+kind = "course"
+title = "Khan Academy: Algebra (functions, lines)"
+url = "https://www.khanacademy.org/math/algebra"
+
+[[resources]]
+kind = "course"
+title = "Khan Academy: Statistics & Probability"
+url = "https://www.khanacademy.org/math/statistics-probability"
+
+[[resources]]
+kind = "video"
+title = "Vectors | Essence of linear algebra, Chapter 1 — 3Blue1Brown"
+url = "https://www.youtube.com/watch?v=fNk_zzaMoSs&list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+
+[[resources]]
+kind = "video"
+title = "But what is a neural network? — 3Blue1Brown"
+url = "https://www.youtube.com/watch?v=aircAruvnKk"
+
+[[quiz]]
+type = "choice"
+question = "In the sentence 'a trained model is just a very large function', what does training actually change?"
+choices = [
+  "The input data",
+  "The function's parameters (its adjustable numbers)",
+  "The programming language",
+  "The number of possible outputs",
+]
+answer = 1
+explain = "Training searches for parameter values (like the slope and intercept of a line, but billions of them) that make outputs match the examples."
+
+[[quiz]]
+type = "short"
+question = "What is the length of the vector [3, 4]?"
+accept = ["5", "5.0", "five"]
+explain = "Length = square root of (3² + 4²) = square root of 25 = 5."
+
+[[quiz]]
+type = "choice"
+question = "Two word vectors point in almost the same direction. What does that usually mean in AI?"
+choices = [
+  "The words are spelled similarly",
+  "The words have similar meanings or are used in similar contexts",
+  "The words have the same number of letters",
+  "One word is the opposite of the other",
+]
+answer = 1
+explain = "Direction similarity (cosine similarity) is how models measure similarity of meaning."
+
+[[quiz]]
+type = "choice"
+question = "A model says the next word is 'Paris' with probability 0.92 and 'Lyon' with 0.03. What must the probabilities of all other possible words add up to?"
+choices = ["0.05", "1", "0.95", "It depends on the vocabulary size"]
+answer = 0
+explain = "All outcomes together sum to 1, so the rest share 1 - 0.92 - 0.03 = 0.05."
+
+[[quiz]]
+type = "short"
+question = "In y = w·x + b, the parameter w controls the line's ... ? (one word)"
+accept = ["slope", "gradient", "steepness"]
+explain = "w is the slope and b is the intercept. A neural network layer is many of these combined: outputs = W·x + b."
+
+[[quiz]]
+type = "open"
+question = "Using the words 'function', 'vector' and 'probability', describe in two or three sentences what a chatbot does when you send it a message."
+model_answer = "The chatbot turns my message into vectors of numbers, then passes them through a huge function (the neural network) whose parameters were set during training. The function outputs a probability distribution over possible next words, the chatbot picks one by sampling, adds it to the text, and repeats until the reply is finished."
+explain = "This is the whole pipeline in miniature; later modules zoom in on each step."
+
+[[activity]]
+title = "Fit a line by hand, then let NumPy do it"
+goal = "See that 'learning' is finding parameters that fit data."
+steps = [
+  "Take the points (1, 3), (2, 5), (3, 7), (4, 9). Guess w and b for y = w·x + b by eye.",
+  "Check your guess with Python: `import numpy as np; x=np.array([1,2,3,4]); y=np.array([3,5,7,9]); print(np.polyfit(x, y, 1))` (prints [w, b]).",
+  "Add a noisy point such as (5, 12) and fit again. How much do w and b move?",
+]
+reflect = "Your 'model' has 2 parameters. Modern LLMs have hundreds of billions. What is the same, and what is different?"
+
+[[activity]]
+title = "Measure similarity between vectors"
+goal = "Build intuition for cosine similarity."
+steps = [
+  "In Python: `import numpy as np` and define `cos = lambda a,b: a@b/np.linalg.norm(a)/np.linalg.norm(b)`.",
+  "Make toy 'meaning' vectors with features [animal, pet, vehicle]: dog=[0.9,0.8,0], cat=[0.9,0.9,0], car=[0,0,1].",
+  "Compute cos(dog, cat) and cos(dog, car). Which pair is more similar?",
+]
+experiment = [
+  "Read resources/Python Code/Semantic Encoding/readme.md, which uses the same toy-feature idea for three meanings of the word 'dog'.",
+]
+reflect = "Real embeddings have hundreds of dimensions that nobody hand-labels. How might a model learn them from text alone?"

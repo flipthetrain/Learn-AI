@@ -1,0 +1,124 @@
+id = "math-for-ml"
+order = 4
+level = "Undergraduate"
+title = "The Math of Machine Learning: Linear Algebra, Gradients and Softmax"
+minutes = 75
+summary = "Dot products and matrix multiplication, derivatives and the chain rule, and how softmax turns scores into probabilities."
+
+lesson = """
+Three pieces of undergraduate maths carry almost all of deep learning.
+
+**Linear algebra: the dot product and matrix multiplication.** The dot product of two vectors multiplies them element by element and sums: [1, 2, 3]·[4, 5, 6] = 4 + 10 + 18 = 32. Geometrically it equals |a|·|b|·cos θ, so it measures how aligned two vectors are; divide by the lengths and you get **cosine similarity**. A **matrix multiplication** is just many dot products at once: each output entry is the dot product of a row of the first matrix with a column of the second. Shapes must line up: (m × n) @ (n × p) gives (m × p). A neural-network layer computes y = W x + b: every output neuron is a dot product of its weight row with the input. Attention in transformers is also dot products (between queries and keys).
+
+**Calculus: derivatives, gradients, and the chain rule.** A derivative tells you how fast a function's output changes when you nudge its input; for f(x) = x², f'(x) = 2x. With many inputs, the **gradient** is the vector of partial derivatives and points in the direction of steepest increase. Training a model means minimising a **loss** function, so we step *against* the gradient: w ← w − η ∇L, where η is the learning rate. This is **gradient descent**.
+
+A network is a composition of functions, loss(layer3(layer2(layer1(x)))). The **chain rule** says the derivative of a composition is the product of the derivatives of its parts: if y = f(g(x)), then dy/dx = f'(g(x)) · g'(x). **Backpropagation** is simply the chain rule applied efficiently from the loss backwards, reusing intermediate results so that computing every weight's gradient costs about as much as one forward pass.
+
+**Probability: softmax and cross-entropy.** A network produces raw scores (**logits**), which can be any real numbers. **Softmax** turns them into a probability distribution: exponentiate each score and divide by the sum, softmax(z)ᵢ = e^zᵢ / Σⱼ e^zⱼ. Outputs are positive, sum to 1, and preserve ordering. Dividing logits by a **temperature** before softmax makes the distribution sharper (T < 1) or flatter (T > 1), which is exactly the temperature setting in LLM APIs. The standard loss for classification and next-token prediction is **cross-entropy**: −log(probability assigned to the correct answer). Assign 0.9 to the right token and the loss is about 0.105; assign 0.01 and it is about 4.6.
+"""
+
+key_points = [
+  "A layer is y = Wx + b: many dot products computed as one matrix multiplication.",
+  "Gradient descent steps against the gradient of the loss; backprop computes that gradient with the chain rule.",
+  "Softmax turns logits into probabilities; cross-entropy = -log p(correct answer).",
+  "Temperature divides logits before softmax: lower is sharper, higher is more random.",
+]
+
+[[resources]]
+kind = "video"
+title = "Essence of linear algebra — 3Blue1Brown (playlist)"
+url = "https://www.youtube.com/watch?v=fNk_zzaMoSs&list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+
+[[resources]]
+kind = "video"
+title = "Essence of calculus — 3Blue1Brown (playlist)"
+url = "https://www.youtube.com/watch?v=WUvTyaaNkzM&list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"
+
+[[resources]]
+kind = "video"
+title = "Backpropagation, intuitively — 3Blue1Brown"
+url = "https://www.youtube.com/watch?v=Ilg3gGewQ5U"
+
+[[resources]]
+kind = "book"
+title = "Mathematics for Machine Learning (Deisenroth, Faisal & Ong), free"
+url = "https://mml-book.github.io/"
+
+[[resources]]
+kind = "guide"
+title = "README: Undergraduate Level → Essential Mathematics"
+path = "README.md"
+
+[[quiz]]
+type = "short"
+question = "Compute the dot product [1, 2, 3] · [4, 5, 6]."
+accept = ["32", "32.0"]
+explain = "1×4 + 2×5 + 3×6 = 4 + 10 + 18 = 32."
+
+[[quiz]]
+type = "choice"
+question = "What is the shape of A @ B if A is (8 × 512) and B is (512 × 64)?"
+choices = ["(512 × 512)", "(8 × 64)", "(64 × 8)", "The multiplication is invalid"]
+answer = 1
+explain = "(m × n) @ (n × p) = (m × p). The shared 512 dimension is summed over."
+
+[[quiz]]
+type = "choice"
+question = "In gradient descent, why do we subtract the gradient from the weights?"
+choices = [
+  "The gradient points toward steepest increase in loss, so moving against it reduces the loss",
+  "Subtracting keeps the weights small",
+  "The gradient is always negative",
+  "It's an arbitrary convention; adding works equally well",
+]
+answer = 0
+explain = "The gradient points uphill. To minimise loss we step downhill: w ← w − η∇L."
+
+[[quiz]]
+type = "short"
+question = "Which rule of calculus does backpropagation apply to compute gradients through a composition of layers?"
+accept = ["chain rule", "the chain rule", "chain"]
+explain = "Backprop is the chain rule applied from the output backwards, reusing intermediate values."
+
+[[quiz]]
+type = "choice"
+question = "You lower the temperature from 1.0 to 0.2 before softmax. What happens to the output distribution?"
+choices = [
+  "It becomes flatter (more random)",
+  "It becomes sharper: the top choice gets even more probability",
+  "Nothing; softmax ignores scaling",
+  "The probabilities no longer sum to 1",
+]
+answer = 1
+explain = "Dividing logits by T < 1 magnifies differences between them, so the most likely token dominates."
+
+[[quiz]]
+type = "open"
+question = "A model assigns probability 0.9 to the correct next token in one case and 0.01 in another. Explain how cross-entropy loss treats these two cases and why that is a useful training signal."
+model_answer = "Cross-entropy is -log of the probability assigned to the correct token, so 0.9 gives a small loss (about 0.1) and 0.01 gives a large loss (about 4.6). Confidently wrong predictions are penalised much more heavily than nearly-right ones, which produces large gradients exactly where the model most needs to change, and the loss keeps rewarding higher confidence in the right answer."
+explain = "Cross-entropy (equivalently, negative log-likelihood) is the training objective of every LLM."
+
+[[activity]]
+title = "Softmax, temperature and cross-entropy in NumPy"
+goal = "Implement the output layer of a language model in a few lines."
+steps = [
+  "In Python: `import numpy as np; z = np.array([2.0, 1.0, 0.1])` (logits for 3 tokens).",
+  "Write `softmax = lambda z, T=1.0: np.exp(z/T) / np.exp(z/T).sum()` and print softmax(z). Check the result sums to 1.",
+  "Print softmax(z, 0.2) and softmax(z, 5.0). Describe what temperature does.",
+  "Compute cross-entropy if token 0 is correct: `-np.log(softmax(z)[0])`. Then do it with token 2 as the correct one.",
+]
+experiment = [
+  "Try z = np.array([1000, 999, 998]). Why does np.exp overflow? Fix it by subtracting z.max() first. (Real libraries always do this.)",
+  "Sample 20 tokens with np.random.choice(3, p=softmax(z, T)) at T=0.2 and T=2.0 and compare the variety.",
+]
+reflect = "When you set temperature=0 in an LLM API, what is effectively happening to this distribution?"
+
+[[activity]]
+title = "Gradient descent on a parabola"
+goal = "Watch gradient descent converge, or blow up."
+steps = [
+  "Minimise f(w) = (w - 3)²; its derivative is 2(w - 3). Start at w = 0.",
+  "Loop 20 times: `w = w - lr * 2*(w-3)` with lr = 0.1 and print w each step.",
+  "Repeat with lr = 0.9, then lr = 1.1.",
+]
+reflect = "What happened with lr = 1.1? This is the same 'learning rate too high' divergence you'll see when training real networks."

@@ -1,0 +1,160 @@
+id = "open-models-and-benchmarks"
+order = 23
+level = "Doctoral"
+title = "Reading Tech Reports and Benchmarks"
+minutes = 75
+summary = "How frontier models are really built, and how (not) to trust the numbers used to compare them."
+
+lesson = """
+Open-weight labs' **technical reports** are the most detailed public accounts of how large models are built. Reading them well is a core research skill.
+
+What to look for in a report:
+- **Data**: size (tokens), sources, filtering and deduplication, mixture over training, synthetic data. Llama 3 (2024) trained on ~15T tokens and describes its quality classifiers in detail; **OLMo 2** (2025) is *fully* open, releasing data, code and logs, which makes it uniquely reproducible.
+- **Architecture**: dense or MoE, attention variant, positional encoding, context length. **DeepSeek-V3** (2024) is a 671B MoE with multi-head latent attention, auxiliary-loss-free load balancing, FP8 training and multi-token prediction, trained at strikingly low reported cost.
+- **Training recipe and infrastructure**: parallelism, stability fixes, learning-rate schedules, and what broke.
+- **Post-training**: SFT data, preference optimisation, RL. **Qwen3** (2025) describes merging thinking and non-thinking modes in one model.
+- **Evaluation and safety**: which benchmarks, under which prompting setup, and with what caveats. The **GPT-4 report** (2023) is notable for what it omits (architecture, data, compute) and for predicting final performance from small runs.
+- **Llama 2** (2023) remains a clear walkthrough of SFT + RLHF with separate helpfulness and safety reward models.
+
+**Benchmarks** are how the field keeps score, and they're easy to misread:
+- **Contamination**: test questions leaking into pre-training data inflate scores. Look for decontamination analysis, held-out or freshly written test sets.
+- **Saturation**: once top models score ~90%+, a benchmark stops discriminating.
+- **Setup sensitivity**: few-shot vs zero-shot, chain-of-thought, number of samples (pass@1 vs pass@k), and scaffolding can swing results by many points.
+- **Goodhart's law**: optimising for a benchmark is not the same as being better at the real task.
+
+Benchmarks closer to real work:
+- **SWE-bench** (2023): resolve real GitHub issues so that the repository's hidden tests pass.
+- **τ-bench** (2024): an agent uses tools and follows a policy while talking with a simulated user; measures reliability across repeated trials (pass^k).
+- **METR's long-task measurement** (2025): rate tasks by how long they take skilled humans, and find the task length at which agents succeed 50% of the time. That horizon has been doubling roughly every 7 months.
+"""
+
+key_points = [
+  "Read reports for data, architecture, recipe, post-training and evaluation setup.",
+  "OLMo 2 is fully open (data + code); most 'open' models are open-weight only.",
+  "Check benchmarks for contamination, saturation and setup sensitivity.",
+  "Realistic benchmarks (SWE-bench, τ-bench, METR horizons) track agentic capability.",
+]
+
+[[resources]]
+kind = "paper"
+title = "Llama 2 (2023)"
+path = "resources/KeyPapers/LLaMA_2_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "The Llama 3 Herd of Models (2024)"
+path = "resources/KeyPapers/Llama_3_Herd_of_Models_2024.pdf"
+
+[[resources]]
+kind = "paper"
+title = "DeepSeek-V3 Technical Report (2024)"
+path = "resources/KeyPapers/DeepSeek-V3_Technical_Report_2024.pdf"
+
+[[resources]]
+kind = "paper"
+title = "OLMo 2 (2025)"
+path = "resources/KeyPapers/OLMo_2_2025.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Qwen3 Technical Report (2025)"
+path = "resources/KeyPapers/Qwen3_Technical_Report_2025.pdf"
+
+[[resources]]
+kind = "paper"
+title = "GPT-4 Technical Report (2023)"
+path = "resources/KeyPapers/GPT-4_Technical_Report_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "SWE-bench (2023)"
+path = "resources/KeyPapers/SWE-bench_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "τ-bench (2024)"
+path = "resources/KeyPapers/Tau-bench_Tool-Agent-User_Interaction_2024.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Measuring AI Ability to Complete Long Tasks (METR, 2025)"
+path = "resources/KeyPapers/METR_Measuring_AI_Ability_to_Complete_Long_Tasks_2025.pdf"
+
+[[resources]]
+kind = "site"
+title = "SWE-bench leaderboard"
+url = "https://www.swebench.com"
+
+[[quiz]]
+type = "short"
+question = "What is the term for benchmark test data leaking into a model's training data, inflating its scores?"
+accept = ["contamination", "data contamination", "benchmark contamination", "test set contamination", "leakage", "data leakage"]
+explain = "Good reports describe decontamination checks; be skeptical of big jumps on old public benchmarks."
+
+[[quiz]]
+type = "choice"
+question = "What makes OLMo 2 different from most 'open' models?"
+choices = [
+  "It is the largest open model",
+  "It releases training data, code and logs, not just weights",
+  "It has no tokenizer",
+  "It was trained without GPUs",
+]
+answer = 1
+explain = "Fully open releases allow reproducing and studying the whole training process."
+
+[[quiz]]
+type = "choice"
+question = "What does SWE-bench ask a model to do?"
+choices = [
+  "Answer multiple-choice software trivia",
+  "Resolve real GitHub issues so that the repository's tests pass",
+  "Translate code between languages",
+  "Write documentation",
+]
+answer = 1
+explain = "Tasks come from real repositories, graded by hidden tests, which is closer to real engineering work."
+
+[[quiz]]
+type = "choice"
+question = "According to METR's 2025 study, roughly how fast has the length of tasks agents can complete (at 50% success) been growing?"
+choices = [
+  "Doubling every ~7 months",
+  "Doubling every ~5 years",
+  "Not growing at all",
+  "10× every month",
+]
+answer = 0
+explain = "METR measured a doubling time of about seven months over 2019–2025."
+
+[[quiz]]
+type = "choice"
+question = "Two papers report the same benchmark, one at 72% and one at 81%. Which is the first thing to check before concluding the second model is better?"
+choices = [
+  "Which model has more parameters",
+  "Whether the evaluation setup matches (shots, CoT, pass@k, scaffolding, test-set version)",
+  "Which lab is more famous",
+  "The publication date",
+]
+answer = 1
+explain = "Setup differences routinely change scores by several points."
+
+[[quiz]]
+type = "open"
+question = "Pick one claim from a technical report (e.g. DeepSeek-V3's low training cost or GPT-4's predictable scaling). What evidence does the report give, and what would you want to see to trust it more?"
+model_answer = "A good answer names the claim, the evidence (e.g. DeepSeek-V3 reports GPU-hours for the final run at a stated rental price; GPT-4 shows loss predicted from runs with ~1,000× less compute), and the gaps: e.g. DeepSeek's figure excludes research, ablations and failed runs; GPT-4 omits architecture and data so the prediction can't be independently checked. Stronger trust would come from released code/data, independent replication, or fuller cost accounting."
+explain = "Separate what is claimed, what is shown, and what would be needed to verify it."
+
+[[activity]]
+title = "Report reading sprint"
+goal = "Practice extracting the key facts from a tech report quickly."
+steps = [
+  "Pick one report: Llama 3 Herd, DeepSeek-V3, OLMo 2 or Qwen3 (resources/KeyPapers).",
+  "In 45 minutes, fill in: parameter count (total/active), training tokens, context length, architecture changes, post-training stages, top 3 benchmark claims and their eval setup.",
+  "Note one thing the report does NOT tell you that you'd want to know.",
+]
+experiment = [
+  "Do the same for a second report and make a comparison table. What design choices have converged across labs?",
+  "Look up one benchmark in your table and search whether contamination has been reported for it.",
+]
+reflect = "Which numbers in these reports would you trust enough to make a decision on, and which would you want to verify yourself?"

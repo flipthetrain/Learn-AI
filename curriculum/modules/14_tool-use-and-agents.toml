@@ -1,0 +1,126 @@
+id = "tool-use-and-agents"
+order = 14
+level = "Practitioner"
+title = "Tool Use and AI Agents"
+minutes = 60
+summary = "Let models call functions, loop over results, and complete multi-step tasks, and know when a simple workflow is better than an agent."
+
+lesson = """
+On its own an LLM can only produce text. **Tool use** (also called function calling) lets it act: you describe functions such as `get_weather(city)` or `calculate(expression)` with a name, a description and a JSON Schema for the arguments. When the model decides a tool would help, it replies with a structured **tool call** instead of a final answer. *Your code* runs the function and sends the result back, and the model continues.
+
+That gives the **agent loop**:
+
+    user goal → model → tool call? ──yes──► run tool → append result → model → ...
+                               └──no───► final answer
+
+The model chooses which tool, with which arguments, and when to stop. **ReAct** (Yao et al., 2022) named this interleaving of reasoning and acting; **Toolformer** (2023) showed models can learn when calling an API helps.
+
+Practical details that matter:
+- **Tool descriptions are prompts.** Clear names, descriptions and parameter docs are the biggest lever on whether the model uses a tool correctly.
+- Return **all tool results** from one turn together, and report errors as results (with an error flag) rather than crashing, so the model can recover.
+- **Cap the loop** (maximum iterations or a token budget) and log every call.
+- Tools with side effects (sending email, deleting files, spending money) need **permission checks** or human approval.
+
+**Workflows vs agents.** Anthropic's "Building Effective Agents" draws a useful line. In a *workflow*, your code fixes the steps (prompt chaining, routing, parallel calls, orchestrator–workers). In an *agent*, the model decides the steps. Workflows are cheaper, faster and more predictable. Use an agent only when the task is open-ended, hard to specify in advance, worth the extra cost, and errors can be caught. Start simple and add autonomy only when it measurably helps.
+"""
+
+key_points = [
+  "The model requests tool calls; your code executes them and returns results.",
+  "Agent = a loop where the model decides the next action until it's done.",
+  "Prefer simple workflows; reach for autonomous agents only when the task needs them.",
+  "Tool descriptions are prompts: write them carefully.",
+]
+
+[[resources]]
+kind = "code"
+title = "Agent Tool Use examples (OpenAI and Anthropic, same 3 tools)"
+path = "resources/Python Code/Agent Tool Use"
+
+[[resources]]
+kind = "guide"
+title = "Building Effective Agents — Anthropic"
+url = "https://www.anthropic.com/research/building-effective-agents"
+
+[[resources]]
+kind = "paper"
+title = "ReAct: Synergizing Reasoning and Acting in Language Models (2022)"
+path = "resources/KeyPapers/ReAct_Synergizing_Reasoning_and_Acting_2022.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Toolformer: Language Models Can Teach Themselves to Use Tools (2023)"
+path = "resources/KeyPapers/Toolformer_2023.pdf"
+
+[[resources]]
+kind = "video"
+title = "Tips for building AI agents — Anthropic"
+url = "https://www.youtube.com/watch?v=LP5OCa20Zpg"
+
+[[resources]]
+kind = "course"
+title = "Hugging Face Agents Course"
+url = "https://huggingface.co/learn/agents-course"
+
+[[quiz]]
+type = "choice"
+question = "When a model 'calls a tool' through the API, who actually executes the function?"
+choices = [
+  "The model runs the code inside its weights",
+  "Your application code runs it and sends the result back to the model",
+  "The tool runs automatically on the user's computer",
+  "Nobody; the model imagines the result",
+]
+answer = 1
+explain = "For your own (client) tools, the model only emits a structured request; your code executes it and returns the result."
+
+[[quiz]]
+type = "short"
+question = "What is the name of the 2022 paper/technique that interleaves reasoning steps with actions (tool calls)?"
+accept = ["react", "re act", "re-act"]
+explain = "ReAct (Reason + Act) underpins most agent loops."
+
+[[quiz]]
+type = "choice"
+question = "According to 'Building Effective Agents', what's the key difference between a workflow and an agent?"
+choices = [
+  "Workflows use smaller models",
+  "In a workflow your code defines the steps; in an agent the model decides the steps",
+  "Agents can't use tools",
+  "Workflows always run in parallel",
+]
+answer = 1
+explain = "Workflows follow predefined code paths; agents direct their own process and tool use."
+
+[[quiz]]
+type = "choice"
+question = "A tool call fails because an external API timed out. What should your agent loop do?"
+choices = [
+  "Crash the program",
+  "Silently drop the tool call",
+  "Return an error result for that call so the model can retry or adapt",
+  "Make up a plausible result",
+]
+answer = 2
+explain = "Returning the error as a tool result lets the model recover; dropping or faking results leads to confused or wrong answers."
+
+[[quiz]]
+type = "open"
+question = "Give an example of a task where a fixed workflow is better than an autonomous agent, and one where an agent is worth it. Explain why."
+model_answer = "Workflow: translating every incoming support ticket and routing it to one of five queues. The steps are known in advance, so fixed code is cheaper, faster and predictable. Agent: 'fix this failing test in an unfamiliar codebase'. The number and order of steps (read files, run tests, edit, rerun) can't be known up front, the outcome can be verified with tests, and the value justifies extra cost."
+explain = "Choose agents for open-ended, verifiable, high-value tasks; choose workflows when you can write the steps down."
+
+[[activity]]
+title = "Trace the agent loop"
+goal = "Watch a model choose tools, use results and decide when to stop."
+steps = [
+  "Read resources/Python Code/Agent Tool Use/readme.md.",
+  "Open agent_anthropic.py and find the TOOLS list and the `while True` loop that checks `stop_reason` for 'tool_use' vs 'end_turn'.",
+  "Run `python agent_anthropic.py` (and/or agent_openai.py) from that folder. It asks about weather in Tokyo, NVDA shares, and an arithmetic expression.",
+  "For each question, note which tools were called, in what order, and how many loop iterations it took.",
+]
+experiment = [
+  "Add a new tool, e.g. `convert_currency(amount, from, to)` with mock rates, and a question that needs it together with get_stock_price.",
+  "Make the tool description vague ('does stuff with money') and see whether the model still uses it correctly.",
+  "Make get_weather raise an exception for one city and return it as an error result. Does the model recover gracefully?",
+]
+reflect = "Which part of the loop would you need to harden before letting this agent take real actions, such as placing trades?"

@@ -1,0 +1,131 @@
+id = "multimodal-and-diffusion"
+order = 21
+level = "Graduate"
+title = "Multimodal Models and Diffusion"
+minutes = 60
+summary = "How models see images (ViT, CLIP, LLaVA) and how they generate them (diffusion)."
+
+lesson = """
+**Seeing: images as tokens.** The **Vision Transformer (ViT, 2020)** showed you don't need convolutions: cut an image into 16×16 patches, flatten and linearly project each patch into a vector, add position embeddings, and feed the sequence to a standard transformer. Given enough data, it matches or beats CNNs. Images become "tokens" like words.
+
+**Connecting images and text: CLIP (2021).** Train an image encoder and a text encoder together on 400M image–caption pairs with a **contrastive** objective: matching image/caption pairs should have similar embeddings, mismatched pairs dissimilar. The result is a shared embedding space, which enables zero-shot classification ("a photo of a {label}"), image search by text, and a strong vision encoder for later models.
+
+**Vision-language models: LLaVA (2023).** A simple recipe: take a pre-trained vision encoder (CLIP ViT), a pre-trained LLM, and a small **projection layer** that maps image features into the LLM's token-embedding space. Train the projector first, then instruction-tune on image–conversation data. Image tokens and text tokens then flow through the LLM together:
+
+    image → vision encoder → projector → image tokens ─┐
+    text  → tokenizer      →             text tokens ─┴→ LLM → text
+
+Frontier models (Claude, GPT, Gemini) accept images, and in some cases audio, video and PDFs, directly through their APIs. Practical uses: document and chart understanding, screenshots, forms, UI-to-code. Watch for: small text in low-resolution images, counting, and precise spatial reasoning are still common failure points.
+
+**Generating images: diffusion.** **DDPM (2020)** defines a forward process that gradually adds Gaussian noise to an image until it's pure noise, and trains a network to predict (and remove) the noise at each step. Generation runs the reverse: start from noise and denoise step by step. **Latent Diffusion (2021)** runs this process in the compressed latent space of an autoencoder instead of pixel space, making it far cheaper; it is the basis of Stable Diffusion. Text conditioning (often via a CLIP or T5 text encoder plus cross-attention) and **classifier-free guidance** steer the image toward the prompt. Modern image and video generators build on these ideas, increasingly with transformer backbones (diffusion transformers).
+"""
+
+key_points = [
+  "ViT: images as sequences of patch tokens processed by a standard transformer.",
+  "CLIP: contrastive training puts images and text in one shared embedding space.",
+  "LLaVA-style VLMs: vision encoder + projector + LLM.",
+  "Diffusion: learn to denoise; latent diffusion does it in a compressed space.",
+]
+
+[[resources]]
+kind = "paper"
+title = "An Image is Worth 16x16 Words: ViT (2020)"
+path = "resources/KeyPapers/ViT_An_Image_is_Worth_16x16_Words_2020.pdf"
+
+[[resources]]
+kind = "paper"
+title = "CLIP: Learning Transferable Visual Models from Natural Language Supervision (2021)"
+path = "resources/KeyPapers/CLIP_Learning_Transferable_Visual_Models_2021.pdf"
+
+[[resources]]
+kind = "paper"
+title = "LLaVA: Visual Instruction Tuning (2023)"
+path = "resources/KeyPapers/LLaVA_Visual_Instruction_Tuning_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Denoising Diffusion Probabilistic Models (DDPM, 2020)"
+path = "resources/KeyPapers/DDPM_Denoising_Diffusion_Probabilistic_Models_2020.pdf"
+
+[[resources]]
+kind = "paper"
+title = "High-Resolution Image Synthesis with Latent Diffusion Models (2021)"
+path = "resources/KeyPapers/Latent_Diffusion_Models_2021.pdf"
+
+[[resources]]
+kind = "guide"
+title = "README: Multimodal Models (includes OpenAI and Anthropic image-input code)"
+path = "README.md"
+note = "See the 'Multimodal Models' and 'Image Generation & Diffusion' sections."
+
+[[resources]]
+kind = "video"
+title = "Coding a Multimodal (Vision) Language Model from scratch — Umar Jamil"
+url = "https://www.youtube.com/watch?v=vAmKB7iPkWw"
+
+[[resources]]
+kind = "course"
+title = "Hugging Face Diffusion Models Course"
+url = "https://github.com/huggingface/diffusion-models-class"
+
+[[quiz]]
+type = "choice"
+question = "How does a Vision Transformer turn an image into transformer input?"
+choices = [
+  "It converts the image to a text caption first",
+  "It splits the image into fixed-size patches and embeds each patch as a token",
+  "It runs OCR on the image",
+  "It uses one token per pixel",
+]
+answer = 1
+explain = "ViT embeds 16×16 patches as tokens; one token per pixel would make sequences far too long."
+
+[[quiz]]
+type = "short"
+question = "What kind of training objective does CLIP use to align images and captions? (one word)"
+accept = ["contrastive", "contrastive learning", "contrastive loss"]
+explain = "CLIP pulls matching image–text pairs together and pushes mismatched pairs apart in embedding space."
+
+[[quiz]]
+type = "choice"
+question = "In a LLaVA-style model, what does the projection layer do?"
+choices = [
+  "Compresses the LLM to fit on a GPU",
+  "Maps vision-encoder features into the LLM's token-embedding space",
+  "Generates images from text",
+  "Projects the output text into another language",
+]
+answer = 1
+explain = "The projector is the bridge that lets the LLM treat image features like token embeddings."
+
+[[quiz]]
+type = "choice"
+question = "What does the neural network in a DDPM diffusion model learn to predict during training?"
+choices = [
+  "The caption of the image",
+  "The noise that was added to an image at a given noise level",
+  "The next pixel in raster order",
+  "Whether the image is real or fake",
+]
+answer = 1
+explain = "Predicting the added noise lets the model iteratively denoise from pure noise at generation time. (Real-vs-fake is a GAN discriminator.)"
+
+[[quiz]]
+type = "open"
+question = "Why did latent diffusion make high-resolution image generation practical compared with running diffusion directly on pixels?"
+model_answer = "It first trains an autoencoder that compresses images into a much smaller latent representation that keeps perceptually important information. Diffusion then runs in that latent space, so every denoising step processes far fewer dimensions, cutting compute and memory dramatically; the decoder maps the final latent back to a full-resolution image."
+explain = "The same 'do the expensive work in a compressed space' idea appears across ML."
+
+[[activity]]
+title = "Ask a model about an image"
+goal = "Use image input through an API or a local vision model and probe its limits."
+steps = [
+  "Option A (API): copy the Anthropic or OpenAI snippet from the README 'Multimodal Models' section into a script, point it at a photo or a screenshot of a chart, and ask what it shows.",
+  "Option B (local): `ollama pull gemma3` (or another vision model from ollama.com/library), then `ollama run gemma3 \"Describe this image: ./photo.jpg\"`.",
+  "Try three images: a natural photo, a chart with numbers, and a screenshot with small text.",
+]
+experiment = [
+  "Ask the model to count objects (e.g. coins on a table). Where does it start to fail?",
+  "Give it a chart and ask for the underlying data as JSON. Combine this with the Structured Output example to validate the result.",
+]
+reflect = "Which image tasks were reliable enough for production, and which would need human review?"

@@ -1,0 +1,132 @@
+id = "alignment"
+order = 18
+level = "Graduate"
+title = "Alignment: SFT, RLHF, DPO and Constitutional AI"
+minutes = 60
+summary = "How a raw next-token predictor becomes a helpful, honest, harmless assistant."
+
+lesson = """
+A pre-trained model is a superb text-completer, not an assistant. Ask it "How do I bake bread?" and it might continue with three more questions, because that's what web pages often look like. **Post-training** (alignment) turns it into something that follows instructions and behaves well.
+
+The classic recipe comes from **InstructGPT** (Ouyang et al., 2022):
+
+1. **Supervised fine-tuning (SFT)**: train on human-written demonstrations of good responses to prompts. The model learns the *format* of being an assistant.
+2. **Reward model (RM)**: show humans two responses to the same prompt and ask which is better. Train a model to predict those preferences, outputting a scalar score.
+3. **RLHF**: optimise the SFT model with reinforcement learning (PPO) to maximise the reward model's score, with a **KL penalty** that keeps it close to the SFT model so it doesn't drift into gibberish that happens to fool the reward model ("reward hacking").
+
+InstructGPT's striking result: labellers preferred a 1.3B aligned model over the 175B GPT-3.
+
+**DPO** (Direct Preference Optimization, 2023) showed you can skip the separate reward model and the RL loop. With a bit of algebra, the RLHF objective becomes a simple classification-style loss on preference pairs: raise the likelihood of the chosen response relative to the rejected one, measured against a frozen reference model. It is simpler, more stable, and now very widely used (Hugging Face TRL has a DPOTrainer).
+
+**Constitutional AI** (Anthropic, 2022) reduces reliance on human labels for harmlessness. The model critiques and revises its own outputs against a written list of principles (a "constitution"), then an AI-generated preference signal replaces human comparisons (**RLAIF**). Principles become explicit and auditable.
+
+Things to keep in mind:
+- Alignment mostly shapes *behaviour and style*; knowledge comes from pre-training.
+- Reward models are imperfect proxies. Optimising too hard against any proxy invites reward hacking (Goodhart's law).
+- Preference data encodes *whose* preferences; Collective Constitutional AI explores sourcing principles from the public.
+"""
+
+key_points = [
+  "Classic pipeline: SFT → reward model from human comparisons → RL (PPO) with a KL penalty.",
+  "DPO optimises preferences directly with a simple loss, no reward model or RL loop.",
+  "Constitutional AI uses written principles and AI feedback (RLAIF) to reduce human labelling.",
+  "Reward models are proxies; over-optimising them causes reward hacking.",
+]
+
+[[resources]]
+kind = "paper"
+title = "Training language models to follow instructions with human feedback (InstructGPT, 2022)"
+path = "resources/KeyPapers/Training_language_models_to_follow_instructions_with_human_feedback_2022.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Direct Preference Optimization (2023)"
+path = "resources/KeyPapers/DPO_Direct_Preference_Optimization_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Constitutional AI: Harmlessness from AI Feedback (2022)"
+path = "resources/KeyPapers/Constitutional_AI_Harmlessness_from_AI_Feedback_2022.pdf"
+
+[[resources]]
+kind = "video"
+title = "RLHF: From Zero to ChatGPT — Hugging Face"
+url = "https://www.youtube.com/watch?v=2MBJOuVq380"
+
+[[resources]]
+kind = "docs"
+title = "Hugging Face TRL (SFT, DPO and PPO trainers)"
+url = "https://huggingface.co/docs/trl"
+
+[[resources]]
+kind = "article"
+title = "Collective Constitutional AI — Anthropic"
+url = "https://www.anthropic.com/research/collective-constitutional-ai-aligning-a-language-model-with-public-input"
+
+[[quiz]]
+type = "choice"
+question = "What does the reward model in RLHF learn to predict?"
+choices = [
+  "The next token in a document",
+  "Which of two responses a human would prefer, as a scalar score",
+  "Whether a response contains factual errors, using a search engine",
+  "The probability that the user will ask a follow-up question",
+]
+answer = 1
+explain = "The reward model is trained on human pairwise comparisons and outputs a score used as the RL reward."
+
+[[quiz]]
+type = "choice"
+question = "Why does RLHF include a KL-divergence penalty against the SFT model?"
+choices = [
+  "To make training faster",
+  "To keep the policy close to the SFT model so it doesn't exploit flaws in the reward model",
+  "To reduce the number of parameters",
+  "To make the model forget its pre-training data",
+]
+answer = 1
+explain = "Without the KL leash, the policy can drift to strange outputs that score highly on the imperfect reward model (reward hacking)."
+
+[[quiz]]
+type = "short"
+question = "Which 2023 method trains directly on preference pairs without a separate reward model or reinforcement learning loop? (acronym)"
+accept = ["DPO", "direct preference optimization", "direct preference optimisation"]
+explain = "DPO turns the RLHF objective into a simple loss over chosen vs rejected responses relative to a reference model."
+
+[[quiz]]
+type = "short"
+question = "In Constitutional AI, preference labels for harmlessness come from AI feedback instead of humans. What is this approach abbreviated as?"
+accept = ["RLAIF", "reinforcement learning from AI feedback", "rl from ai feedback"]
+explain = "RLAIF: a model compares responses against the constitution's principles to produce the preference signal."
+
+[[quiz]]
+type = "choice"
+question = "InstructGPT's most-cited finding was that:"
+choices = [
+  "RLHF made the model know more facts",
+  "Labellers preferred outputs from a 1.3B aligned model over the 175B base GPT-3",
+  "Supervised fine-tuning alone is always better than RLHF",
+  "Aligned models can no longer be prompted with few-shot examples",
+]
+answer = 1
+explain = "Alignment dramatically improved perceived usefulness, even at 100x fewer parameters."
+
+[[quiz]]
+type = "open"
+question = "Explain 'reward hacking' in RLHF and give one way practitioners limit it."
+model_answer = "The reward model is only an approximation of human preferences. When the policy is optimised hard against it, the policy can find outputs that score highly but aren't actually good (e.g. verbose, sycophantic, or exploiting quirks). Mitigations include a KL penalty to the reference model, early stopping, better or ensembled reward models, refreshing preference data, and evaluating with real humans."
+explain = "This is Goodhart's law: when a measure becomes a target, it ceases to be a good measure."
+
+[[activity]]
+title = "Map the alignment recipe onto a real paper"
+goal = "Connect the three-stage pipeline to the actual InstructGPT and DPO papers."
+steps = [
+  "Open the InstructGPT PDF and find Figure 2 (the three-step diagram). Write one sentence for each step in your own words.",
+  "Open the DPO PDF and find the DPO loss equation. Identify the chosen response, the rejected response, the policy and the reference model in it.",
+  "Skim the Constitutional AI PDF's two phases (supervised critique-and-revise, then RLAIF) and note how they map to SFT and RLHF.",
+]
+experiment = [
+  "Write a 5-line 'constitution' for a customer-support bot. Ask any chatbot to answer a tricky customer message, then ask it to critique and revise its answer against your principles.",
+  "If you have a GPU, adapt resources/Python Code/LoRA Fine-Tuning to TRL's DPOTrainer on a small preference dataset.",
+]
+reflect = "Which parts of the alignment pipeline need humans, and which can be replaced by AI feedback? What could go wrong in each case?"

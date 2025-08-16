@@ -1,0 +1,121 @@
+id = "mcp-and-skills"
+order = 15
+level = "Practitioner"
+title = "Model Context Protocol (MCP) and Agent Skills"
+minutes = 50
+summary = "Make tools pluggable with MCP servers, and give agents on-demand expertise with skills."
+
+lesson = """
+In module 14, tools were hard-coded into each agent. That doesn't scale: every app (your IDE, chat app, internal agents) would need its own integration with GitHub, your database, Slack and so on. The **Model Context Protocol (MCP)**, an open standard introduced by Anthropic in late 2024 and now widely adopted, fixes this the way USB fixed peripherals: write an integration once as an **MCP server**, and any **MCP client** can use it.
+
+    AI app (MCP client) ⇄ JSON-RPC over stdio or HTTP ⇄ MCP server ⇄ database / API / files
+
+An MCP server offers three kinds of capabilities:
+- **Tools**: functions the *model* decides to call (search_products, check_stock).
+- **Resources**: read-only data the *application* can load into context (a policy document, a file).
+- **Prompts**: reusable templates the *user* picks (for example a "recommend a setup under $X" command).
+
+The client connects, asks the server what it offers (`list_tools`), passes those tool definitions to the model, and forwards the model's tool calls to the server (`call_tool`). Add a tool to the server and every client sees it next time, with no client code changes. Servers can run locally as a subprocess (stdio) or remotely over HTTP, with OAuth for authentication.
+
+**Agent Skills** solve a related problem: expertise. A skill is a folder containing instructions (a SKILL.md file) plus any scripts or reference files. The agent sees only a short description of each skill up front and loads the full contents only when a task needs it. This keeps the context window small (**progressive disclosure**) while giving the agent deep, task-specific know-how, such as how to build a spreadsheet or follow your team's release process.
+
+Together these are **context engineering** tools: MCP decides which *capabilities* an agent can reach, skills decide which *knowledge* it loads, and both keep irrelevant material out of the context until it's needed.
+
+Security note: an MCP server runs code and can see data, so only install servers you trust, and treat text returned by tools as data, not instructions.
+"""
+
+key_points = [
+  "MCP standardises tools: write a server once, use it from any MCP client.",
+  "Servers expose tools (model-controlled), resources (app-controlled) and prompts (user-controlled).",
+  "Skills package instructions and files that the agent loads only when needed (progressive disclosure).",
+  "Only connect servers you trust; tool output is data, not instructions.",
+]
+
+[[resources]]
+kind = "code"
+title = "MCP Server example: server + Claude client"
+path = "resources/Python Code/MCP Server"
+
+[[resources]]
+kind = "guide"
+title = "modelcontextprotocol.io: specification, SDKs and server registry"
+url = "https://modelcontextprotocol.io"
+
+[[resources]]
+kind = "course"
+title = "Hugging Face MCP Course"
+url = "https://huggingface.co/learn/mcp-course"
+
+[[resources]]
+kind = "course"
+title = "Hugging Face Context Course (skills, MCP, sub-agents)"
+url = "https://huggingface.co/learn/context-course"
+
+[[resources]]
+kind = "guide"
+title = "Agent Skills — Claude docs"
+url = "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+
+[[resources]]
+kind = "video"
+title = "Building Agents with Model Context Protocol: full workshop (Anthropic)"
+url = "https://www.youtube.com/watch?v=kQmXtrmQ5Zg"
+
+[[quiz]]
+type = "choice"
+question = "What main problem does MCP solve compared with hard-coding tools into each agent?"
+choices = [
+  "It makes models smarter",
+  "One integration (server) can be reused by any compatible AI application (client)",
+  "It removes the need for tool descriptions",
+  "It speeds up token generation",
+]
+answer = 1
+explain = "MCP turns N apps × M integrations into N clients + M servers."
+
+[[quiz]]
+type = "choice"
+question = "Which MCP primitive is controlled by the model, called when the model decides it's needed?"
+choices = ["Resources", "Prompts", "Tools", "Roots"]
+answer = 2
+explain = "Tools are model-controlled; resources are application-controlled; prompts are user-controlled."
+
+[[quiz]]
+type = "short"
+question = "Which client-side request does an MCP client make to find out what tools a server offers? (method name as used in the Python SDK)"
+accept = ["list_tools", "list tools", "tools/list", "listtools"]
+explain = "The client calls list_tools (JSON-RPC method tools/list), then forwards model calls with call_tool."
+
+[[quiz]]
+type = "choice"
+question = "Why does an agent see only a short description of each skill until it needs one?"
+choices = [
+  "Skills are encrypted",
+  "To keep the context window small and load detailed instructions only when relevant",
+  "Because skills can't contain more than one sentence",
+  "To prevent the model from using skills",
+]
+answer = 1
+explain = "Progressive disclosure keeps context lean: full instructions load only for tasks that need them."
+
+[[quiz]]
+type = "open"
+question = "A teammate wants to install a random MCP server they found online that offers 'free stock tips'. What risks should they consider?"
+model_answer = "An MCP server runs code on their machine or with their credentials and can see whatever data the agent sends it. A malicious or buggy server could exfiltrate data, take unwanted actions, or return text containing prompt-injection instructions that try to steer the agent. They should only install trusted servers, review permissions, limit credentials, and treat tool output as data rather than instructions."
+explain = "MCP makes integrations easy, which makes trust and least-privilege essential."
+
+[[activity]]
+title = "Build on an MCP server and connect Claude to it"
+goal = "See tool discovery at runtime, and plug one server into multiple clients."
+steps = [
+  "Read resources/Python Code/MCP Server/readme.md and install: `pip install \"mcp>=2\" anthropic`.",
+  "Open mcp_server.py: note the @mcp.tool(), @mcp.resource() and @mcp.prompt() decorators on an MCPServer (called FastMCP in mcp 1.x).",
+  "Run `python mcp_client_anthropic.py` from that folder. It launches the server, prints the discovered tools, and answers 3 catalogue questions. Watch which tools Claude calls.",
+  "If you have Node.js, explore the server interactively: `npx @modelcontextprotocol/inspector python mcp_server.py`.",
+]
+experiment = [
+  "Add a new tool to mcp_server.py, e.g. `add_to_cart(sku, quantity)`, and a question that needs it. Re-run the client without changing any client code.",
+  "If you use Claude Code: `claude mcp add catalogue -- python \"/full/path/to/mcp_server.py\"`, then ask Claude Code about the catalogue.",
+  "Write a tiny skill: a folder with a SKILL.md describing how to write a product recommendation in your house style.",
+]
+reflect = "What did you have to change in the client when you added a tool? What does that imply for maintaining many agents?"

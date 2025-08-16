@@ -1,0 +1,150 @@
+id = "gpt-and-scaling"
+order = 9
+level = "Undergraduate"
+title = "GPT, BERT and Scaling Laws"
+minutes = 90
+summary = "How the transformer became today's LLMs: encoder vs decoder models, GPT-1 to GPT-3, emergent few-shot learning, and the scaling laws that guide training."
+
+lesson = """
+**Two families from one architecture.** In 2018 two papers turned the transformer into general-purpose pre-trained models.
+- **BERT** (Google) uses the **encoder**: bidirectional attention, trained by **masked language modelling** (hide 15% of tokens, predict them using context on both sides). Great for understanding tasks such as classification, search and embeddings. Not a natural text generator.
+- **GPT** (OpenAI) uses the **decoder**: causal attention, trained to **predict the next token**. Because it generates left to right, it can produce text, and anything can be framed as text generation.
+The recipe both used, **pre-train** on large unlabelled text and then **fine-tune** on a small labelled task, replaced task-specific architectures almost overnight.
+
+**GPT-1 → GPT-2 → GPT-3.**
+- **GPT-1** (2018, 117M parameters): generative pre-training plus supervised fine-tuning beats task-specific models.
+- **GPT-2** (2019, 1.5B): trained on WebText, it performs tasks **zero-shot** from a well-phrased prompt ("TL;DR:" triggers summarisation), with no fine-tuning: "language models are unsupervised multitask learners".
+- **GPT-3** (2020, 175B): **in-context learning**. Put a few examples in the prompt (**few-shot**) and the model does the task, with no weight updates. Few-shot ability improved sharply with scale, suggesting capability is a function of size.
+
+**Scaling laws.** Kaplan et al. (2020) measured that test loss falls as a smooth **power law** in model parameters N, dataset size D and training compute C, across many orders of magnitude. So you can train small models, fit the curve, and predict how a model 100× bigger will do before spending the money. Their analysis suggested growing models faster than data.
+
+**Chinchilla** (Hoffmann et al., 2022) redid the analysis more carefully and found that, for a fixed compute budget, parameters and training tokens should grow **equally**: roughly **20 tokens per parameter**. Their 70B Chinchilla, trained on 1.4T tokens, beat the 280B Gopher with the same compute. GPT-3, at about 1.7 tokens per parameter, had been badly under-trained.
+
+Since then labs often train far *past* Chinchilla-optimal (Llama 3's 8B model saw about 15T tokens) because a smaller model that has seen more data is cheaper to *serve* to millions of users. The newest scaling axis is **test-time compute**: letting a model think longer at inference (module 19). And raw next-token prediction gives you a document completer, not an assistant; turning GPT-3 into ChatGPT took instruction tuning and RLHF (module 18).
+"""
+
+key_points = [
+  "BERT = encoder, bidirectional, masked-LM (understanding); GPT = decoder, causal, next-token (generation).",
+  "GPT-2 showed zero-shot task-following; GPT-3 showed few-shot in-context learning that improves with scale.",
+  "Scaling laws: loss falls as a predictable power law in parameters, data and compute.",
+  "Chinchilla: compute-optimal training uses about 20 tokens per parameter; many labs now overtrain smaller models for cheaper inference.",
+]
+
+[[resources]]
+kind = "paper"
+title = "Improving Language Understanding by Generative Pre-Training (GPT-1, 2018)"
+path = "resources/KeyPapers/Improving_Language_Understanding_by_Generative_Pre-Training_2018.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Language Models are Unsupervised Multitask Learners (GPT-2, 2019)"
+path = "resources/KeyPapers/Language_Models_are_Unsupervised_Multitask_Learners_2019.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Language Models are Few-Shot Learners (GPT-3, 2020)"
+path = "resources/KeyPapers/GPT3_Language_Models_are_Few_Shot_Learners_2020.pdf"
+note = "Figure 1.2 shows few-shot accuracy rising with model size."
+
+[[resources]]
+kind = "paper"
+title = "BERT: Pre-training of Deep Bidirectional Transformers (2018)"
+path = "resources/KeyPapers/BERT_2018.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Scaling Laws for Neural Language Models (Kaplan et al., 2020)"
+path = "resources/KeyPapers/Scaling_Laws_for_Neural_Language_Models_2020.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Training Compute-Optimal Large Language Models (Chinchilla, 2022)"
+path = "resources/KeyPapers/Chinchilla_Training_Compute-Optimal_LLMs_2022.pdf"
+
+[[resources]]
+kind = "video"
+title = "Let's build GPT: from scratch, in code, spelled out — Andrej Karpathy"
+url = "https://www.youtube.com/watch?v=kCc8FmEb1nY"
+
+[[resources]]
+kind = "video"
+title = "Let's reproduce GPT-2 (124M) — Andrej Karpathy"
+url = "https://www.youtube.com/watch?v=l8pRSuU81PU"
+
+[[quiz]]
+type = "choice"
+question = "What is the key architectural difference between BERT and GPT?"
+choices = [
+  "BERT uses attention and GPT doesn't",
+  "BERT is an encoder with bidirectional attention; GPT is a decoder with causal (left-to-right) attention",
+  "GPT is much smaller than BERT",
+  "BERT works on images and GPT on text",
+]
+answer = 1
+explain = "Bidirectional context suits understanding; causal attention enables generation."
+
+[[quiz]]
+type = "short"
+question = "What is it called when a model performs a new task from a few examples placed in the prompt, without any weight updates? (two words, or the hyphenated form)"
+accept = ["in-context learning", "in context learning", "few-shot learning", "few shot learning", "few-shot", "few shot", "icl"]
+explain = "In-context (few-shot) learning was GPT-3's headline result."
+
+[[quiz]]
+type = "choice"
+question = "What did Kaplan et al.'s scaling laws let researchers do?"
+choices = [
+  "Prove that bigger models always overfit",
+  "Predict the loss of much larger models from smaller training runs",
+  "Train models without data",
+  "Remove the need for GPUs",
+]
+answer = 1
+explain = "Smooth power laws make large training runs predictable and plannable."
+
+[[quiz]]
+type = "short"
+question = "According to Chinchilla, roughly how many training tokens per parameter is compute-optimal?"
+accept = ["20", "twenty", "~20", "about 20", "20 tokens"]
+explain = "About 20 tokens per parameter; Chinchilla 70B was trained on 1.4T tokens."
+
+[[quiz]]
+type = "choice"
+question = "Llama 3 8B was trained on about 15 trillion tokens, far more than Chinchilla-optimal. Why would a lab do that?"
+choices = [
+  "They misread the Chinchilla paper",
+  "A smaller model trained longer is cheaper to run at inference time for many users, even if training is less compute-efficient",
+  "More tokens always reduce model size",
+  "It was required for safety",
+]
+answer = 1
+explain = "Chinchilla optimises training compute only; deployment cost favours smaller, over-trained models."
+
+[[quiz]]
+type = "open"
+question = "GPT-3 could complete text impressively but often didn't follow instructions well. Explain why a pure next-token predictor behaves like this."
+model_answer = "Pre-training only teaches the model to continue text the way documents on the internet continue. An instruction like 'Write a poem about cats' could plausibly be followed by more instructions, a forum reply, or a list of similar requests, so the model has no particular reason to act like a helpful assistant. Instruction tuning and RLHF later train it on examples of instructions followed by good responses, aligning its behaviour with what users want."
+explain = "This gap motivated InstructGPT and RLHF, the subject of module 18."
+
+[[activity]]
+title = "Build a GPT with Karpathy"
+goal = "Train a small character-level GPT and see every component from modules 5–8 working together."
+steps = [
+  "Watch 'Let's build GPT: from scratch' (about 2 hours) and code along in a notebook or script. A CPU works for the small model; a GPU (or free Colab) is faster.",
+  "Train it on the Tiny Shakespeare text and sample from it at several checkpoints.",
+  "Identify in your code: token embeddings, positional embeddings, causal self-attention, multi-head attention, feed-forward, residuals, LayerNorm, and the final logits/softmax.",
+]
+experiment = [
+  "Double the number of layers or the embedding size and compare validation loss for the same number of steps.",
+  "Sample at temperature 0.5 and 1.5 and compare the text.",
+]
+reflect = "Your model learned spelling and some structure from about 1MB of text. What would change with 15 trillion tokens?"
+
+[[activity]]
+title = "Do the scaling-law arithmetic"
+goal = "Get a feel for compute budgets."
+steps = [
+  "Training compute is roughly C ≈ 6 × N × D FLOPs (N parameters, D tokens). Compute C for GPT-3 (N = 175e9, D = 300e9).",
+  "Using Chinchilla's 20 tokens per parameter, how many tokens should a 70B model see? Compute its C.",
+  "A GPU sustaining 400 TFLOP/s (4e14 FLOP/s) would take how many GPU-years for the 70B run? (seconds ÷ 3.15e7)",
+]
+reflect = "Why does this arithmetic push labs toward larger clusters and more efficient attention kernels?"

@@ -1,0 +1,126 @@
+id = "moe-and-architectures"
+order = 22
+level = "Graduate"
+title = "Architectures Beyond the Basic Transformer: MoE, Long Context, SSMs"
+minutes = 60
+summary = "Mixture-of-Experts, recurrence for long context, state-space models, and encoder vs decoder designs."
+
+lesson = """
+The 2017 transformer is still the backbone, but several variations matter.
+
+**Encoder vs decoder.** BERT is an **encoder** (bidirectional attention, great for understanding and embeddings). GPT models are **decoders** (causal attention, generate left to right). **T5** (2020) is an **encoder–decoder** that casts every task as text-to-text ("translate English to German: ..." → "..."), and ran a huge systematic study of pre-training choices. **ELECTRA** (2020) replaced BERT's masked-token prediction with **replaced-token detection**: a small generator corrupts some tokens and the main model classifies every token as original or replaced, learning from all positions and making pre-training much more sample-efficient. Today almost all frontier LLMs are decoder-only; encoders live on as embedding and classification models.
+
+**Mixture-of-Experts (MoE).** Replace each feed-forward block with many "expert" feed-forward networks plus a **router** that sends each token to only the top-k experts (e.g. 2 of 8). Total parameters can be huge while compute per token stays small. **Mixtral 8×7B** (2024) has ~47B parameters but uses ~13B per token, matching much larger dense models. Challenges: **load balancing** (routers like to collapse onto a few experts, so an auxiliary loss encourages even use), and all experts must still sit in memory. DeepSeek-V3, Qwen3 MoE, gpt-oss and many frontier models are MoE.
+
+**Long context.** Attention cost grows quadratically with sequence length. **Transformer-XL** (2019) added segment-level recurrence (reusing cached hidden states from the previous segment) and relative position encodings, letting models use context beyond a fixed window. Modern long-context models combine efficient attention kernels, RoPE-based position scaling, and training on long documents to reach 1M tokens.
+
+**State-space models (SSMs).** **Mamba** (2023) replaces attention with a selective state-space layer: a recurrence whose parameters depend on the input, so the model can choose what to remember. It scales *linearly* with sequence length and generates with constant memory per step (no growing KV cache). Pure SSMs still trail transformers on some recall-heavy tasks, so **hybrids** that interleave attention and Mamba layers are common.
+
+Design intuition: dense transformer = simple and strong; MoE = more knowledge per FLOP; SSM/hybrids = cheaper long sequences.
+"""
+
+key_points = [
+  "Encoders (BERT, ELECTRA) understand; decoders (GPT) generate; T5 is encoder–decoder text-to-text.",
+  "MoE: a router sends each token to top-k experts, decoupling total parameters from per-token compute.",
+  "Transformer-XL used recurrence for longer context; Mamba's selective SSM scales linearly.",
+]
+
+[[resources]]
+kind = "paper"
+title = "Mixtral of Experts (2024)"
+path = "resources/KeyPapers/Mixtral_of_Experts_2024.pdf"
+
+[[resources]]
+kind = "animation"
+title = "Manim: sparse top-k MoE routing"
+path = "resources/Manim Animations/moe_expert_routing.py"
+note = "Render with: manim -ql moe_expert_routing.py MoEExpertRouting"
+
+[[resources]]
+kind = "paper"
+title = "Transformer-XL (2019)"
+path = "resources/KeyPapers/Transformer-XL_2019.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Mamba: Linear-Time Sequence Modeling with Selective State Spaces (2023)"
+path = "resources/KeyPapers/Mamba_Linear-Time_Sequence_Modeling_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "T5: Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer (2020)"
+path = "resources/KeyPapers/Exploring_the_Limits_of_Transfer_Learning_with_a_Unified_Text-to-Text_Transformer_2020.pdf"
+
+[[resources]]
+kind = "paper"
+title = "ELECTRA (2020)"
+path = "resources/KeyPapers/ELECTRA_2020.pdf"
+
+[[quiz]]
+type = "choice"
+question = "In a Mixture-of-Experts layer, what does the router do?"
+choices = [
+  "Chooses which GPU the model runs on",
+  "Selects the top-k experts to process each token",
+  "Routes user requests to different models",
+  "Decides which layers to skip",
+]
+answer = 1
+explain = "Routing is per token, per MoE layer; only the selected experts run for that token."
+
+[[quiz]]
+type = "choice"
+question = "Mixtral 8×7B has about 47B total parameters. Roughly how many are active per token?"
+choices = ["About 7B", "About 13B", "About 47B", "About 56B"]
+answer = 1
+explain = "Two of eight experts per layer plus shared attention/embedding weights ≈ 13B active parameters."
+
+[[quiz]]
+type = "short"
+question = "What pre-training task did ELECTRA use instead of masked language modelling?"
+accept = ["replaced token detection", "replaced-token detection", "rtd", "detecting replaced tokens"]
+explain = "The discriminator learns from every token position, not just the ~15% that were masked."
+
+[[quiz]]
+type = "choice"
+question = "Why is an auxiliary load-balancing loss used when training MoE models?"
+choices = [
+  "To make the model smaller",
+  "To stop the router from sending most tokens to a few experts, leaving others untrained",
+  "To balance the dataset between languages",
+  "To equalise GPU temperature",
+]
+answer = 1
+explain = "Without it, routing can collapse, wasting capacity and causing hardware imbalance."
+
+[[quiz]]
+type = "choice"
+question = "What is the main efficiency advantage of Mamba over standard attention?"
+choices = [
+  "It needs no training data",
+  "Compute scales linearly with sequence length and generation uses constant memory per step",
+  "It has no parameters",
+  "It is bidirectional",
+]
+answer = 1
+explain = "Selective SSMs avoid quadratic attention and the growing KV cache."
+
+[[quiz]]
+type = "open"
+question = "A team must deploy a model on a single GPU with limited memory but cares a lot about per-token speed. Discuss whether an MoE model is a good fit."
+model_answer = "MoE reduces compute per token because only a few experts run, which helps speed. But all experts' weights must still be held in memory, so total memory is that of the full parameter count. On a memory-limited single GPU, a dense model of similar active size, or a heavily quantized MoE (or expert offloading at a speed cost), may fit better. MoE shines when memory is plentiful, e.g. across many GPUs serving high volume."
+explain = "MoE trades memory for compute; the right choice depends on which resource is scarce."
+
+[[activity]]
+title = "Watch and modify MoE routing"
+goal = "Build intuition for sparse routing."
+steps = [
+  "Read resources/Manim Animations/readme.md for setup, then render `manim -ql moe_expert_routing.py MoEExpertRouting` from that folder.",
+  "Open moe_expert_routing.py and find where the number of experts and k are set.",
+  "In a Python shell, simulate a router: random logits for 8 experts over 1000 tokens, softmax, take top-2, and count how often each expert is used.",
+]
+experiment = [
+  "Add a bias of +2 to one expert's logits in your simulation. How unbalanced does usage become? This is what load-balancing losses fight.",
+  "Change k from 2 to 1 and 4 in the animation or simulation and reason about the compute vs quality trade-off.",
+]
+reflect = "Why do you think most frontier labs moved to MoE, and what does it cost them?"

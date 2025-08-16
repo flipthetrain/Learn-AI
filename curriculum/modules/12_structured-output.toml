@@ -1,0 +1,115 @@
+id = "structured-output"
+order = 12
+level = "Practitioner"
+title = "Structured Output: Getting Reliable JSON"
+minutes = 40
+summary = "Constrain model output to a schema so your code can parse it every time."
+
+lesson = """
+LLMs produce free text by default. That's fine for a chat window but a problem when the output feeds a program: a missing quote or an extra sentence ("Sure! Here's your JSON:") breaks the parser. **Structured output** constrains the model to a format, almost always JSON matching a **JSON Schema**.
+
+There are three main approaches, from weakest to strongest:
+
+1. **Ask nicely ("JSON mode")**: instruct the model to reply with JSON only, maybe with an example. This usually works, but nothing enforces the schema: fields can be missing, misnamed or the wrong type.
+2. **Tool-use trick**: define a tool (say `save_review_analysis`) whose input schema is the structure you want and have the model call it. The arguments come back as parsed JSON. Before native schema support, this was the standard pattern with Claude, and it's what `structured_anthropic.py` uses.
+3. **Native schema enforcement**: give the API a JSON Schema and the provider constrains decoding so the output must match. OpenAI calls it Structured Outputs (`strict` mode); Anthropic offers `output_config.format` with a JSON Schema, and strict tool definitions; Ollama accepts a schema in its `format` parameter.
+
+A typical schema:
+
+    {"type": "object",
+     "properties": {"sentiment": {"type": "string", "enum": ["positive", "negative", "neutral"]},
+                    "rating": {"type": "integer"}},
+     "required": ["sentiment", "rating"],
+     "additionalProperties": false}
+
+Good practice:
+- Use **enums** for fixed label sets, so the model can't invent a new label.
+- Mark fields **required** and disallow extra properties.
+- Put a **reasoning** field *before* the answer field when the task needs thought: the model generates fields in order.
+- **Validate anyway** in your code (for example with Pydantic) and decide what to do on failure. A schema guarantees shape, not correctness: `"rating": 5` can be valid JSON and still wrong.
+"""
+
+key_points = [
+  "Prompting for JSON is not enforcement; schemas (strict / output format / tool input schemas) are.",
+  "Use enums, required fields and additionalProperties: false.",
+  "A valid schema guarantees shape, not truth: still evaluate the content.",
+]
+
+[[resources]]
+kind = "code"
+title = "Structured Output examples (OpenAI strict, Anthropic tool trick, Ollama format)"
+path = "resources/Python Code/Structured Output"
+
+[[resources]]
+kind = "guide"
+title = "Anthropic tool use docs"
+url = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+
+[[resources]]
+kind = "code"
+title = "LLM Evaluation example (uses output_config.format JSON Schema and Ollama schema format)"
+path = "resources/Python Code/LLM Evaluation"
+
+[[quiz]]
+type = "choice"
+question = "What is the main weakness of only asking the model in the prompt to 'respond in JSON'?"
+choices = [
+  "The model can't produce JSON at all",
+  "Nothing enforces the schema, so fields can be missing, renamed or the wrong type",
+  "It's slower than free text",
+  "JSON output costs more per token",
+]
+answer = 1
+explain = "Instructions usually work, but only schema enforcement guarantees the structure."
+
+[[quiz]]
+type = "choice"
+question = "How does the 'tool-use trick' produce structured output?"
+choices = [
+  "The tool runs a JSON validator on the text",
+  "You define a tool whose input schema is the structure you want, and the model's tool-call arguments are the structured data",
+  "The model writes Python that prints JSON",
+  "It converts XML to JSON",
+]
+answer = 1
+explain = "Tool arguments are returned as parsed JSON matching the tool's input schema; you never actually execute the tool."
+
+[[quiz]]
+type = "short"
+question = "Which JSON Schema keyword restricts a string field to a fixed list of allowed values, such as positive/negative/neutral?"
+accept = ["enum"]
+explain = "enum prevents the model from inventing labels outside your set."
+
+[[quiz]]
+type = "choice"
+question = "Why put a 'reasoning' field before the 'answer' field in a schema?"
+choices = [
+  "JSON requires alphabetical order",
+  "The model generates fields in order, so it reasons before committing to an answer",
+  "It makes the JSON smaller",
+  "Parsers read the last field first",
+]
+answer = 1
+explain = "Generation is left to right, so field order lets the model 'think' before deciding."
+
+[[quiz]]
+type = "open"
+question = "Your schema-enforced extraction always returns valid JSON, but sometimes `rating` is 5 for a clearly negative review. Why can this happen, and what would you do?"
+model_answer = "Schema enforcement only guarantees the output's shape and types, not that the content is correct. The model can still misread the input. You'd evaluate content quality with test cases and checks (for example, sentiment and rating consistency), improve the prompt or add a reasoning field, possibly use a more capable model, and add validation rules in code."
+explain = "Structure and correctness are separate problems: schemas solve the first, evals the second."
+
+[[activity]]
+title = "Compare three structured-output methods"
+goal = "See the same extraction done three ways and where each can fail."
+steps = [
+  "Read resources/Python Code/Structured Output/readme.md.",
+  "Run `python structured_anthropic.py` and/or `python structured_openai.py` from that folder, then `python structured_ollama.py` with a local model. All three analyse the same 3 product reviews.",
+  "Open the csv/ output from each and compare sentiment, rating and themes across providers.",
+  "Look at how structured_ollama.py uses `format: json` (instructions only) while the others enforce a schema.",
+]
+experiment = [
+  "Add a 4th review that is sarcastic ('Great, it broke on day one. Love it.'). Which methods get the sentiment right?",
+  "Change structured_ollama.py to pass the JSON Schema itself as `format` instead of \"json\" (see judge_ollama.py in LLM Evaluation) and compare reliability.",
+  "Add a `reasoning` field first in the schema and see whether ratings get more consistent.",
+]
+reflect = "Which failures did schema enforcement prevent, and which did it not?"

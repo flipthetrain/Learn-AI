@@ -1,0 +1,138 @@
+id = "training-deep-nets"
+order = 6
+level = "Undergraduate"
+title = "Training Deep Networks: Optimizers, Overfitting and Residual Connections"
+minutes = 75
+summary = "The practical tricks that make deep networks trainable: Adam, regularisation, normalisation and residual connections."
+
+lesson = """
+Plain gradient descent works for XOR. Training a network with billions of parameters takes a few more ideas.
+
+**Optimizers.** **Stochastic gradient descent (SGD)** updates weights from small random mini-batches. Adding **momentum** keeps a running average of past gradients, so updates speed up along consistent directions and damp oscillations. **Adam** (Kingma & Ba, 2014) goes further: it tracks both a running mean of gradients (first moment) and of squared gradients (second moment), and divides one by the square root of the other, giving every parameter its own adaptive step size. It also corrects the bias of those averages early in training. Adam, and its variant **AdamW** with decoupled weight decay, is the default optimizer for transformers. Large models also use a **learning-rate schedule**: a short **warmup** from near zero, then a gradual decay (often cosine).
+
+**Overfitting and generalisation.** A model **overfits** when it memorises the training data, noise included, and does worse on new data. You detect it by holding out a **validation set**: training loss keeps falling while validation loss starts rising. Remedies:
+- More (or more varied) data, the most reliable fix.
+- **Weight decay** (L2 regularisation): penalise large weights.
+- **Dropout**: randomly zero some activations during training so the network can't rely on any single unit.
+- **Early stopping**: stop when validation loss stops improving.
+Interestingly, huge LLMs trained for a single pass over trillions of tokens rarely overfit in the classic sense; their bottleneck is usually data and compute, which is the subject of scaling laws (module 9).
+
+**Going deep: residual connections and normalisation.** Before 2015, very deep networks trained *worse* than shallow ones, even on training data. That is an optimisation problem, not overfitting. **ResNet** (He et al., 2015) fixed it with **residual (skip) connections**: each block computes x + F(x), so it only has to learn a correction to its input, and gradients have a direct path backwards through the identity. ResNet trained 152-layer networks, and every transformer block uses the same trick around attention and the feed-forward layer.
+
+**Normalisation** keeps activations in a stable range. **BatchNorm** normalises across the batch (common in vision); **LayerNorm**, and the cheaper **RMSNorm** used by Llama and most modern LLMs, normalise across features for each token, which suits variable-length sequences.
+
+Other everyday tools: careful weight **initialisation**, **gradient clipping** to stop rare huge gradients destabilising training, and **mixed precision** (bf16) to halve memory and speed up maths on modern GPUs.
+"""
+
+key_points = [
+  "Adam/AdamW adapt each parameter's step size using running means of gradients and squared gradients.",
+  "Overfitting shows as validation loss rising while training loss falls; fight it with data, weight decay, dropout, early stopping.",
+  "Residual connections (x + F(x)) made very deep networks trainable and are in every transformer block.",
+  "LayerNorm/RMSNorm keep activations stable in transformers.",
+]
+
+[[resources]]
+kind = "paper"
+title = "Adam: A Method for Stochastic Optimization (Kingma & Ba, 2014)"
+path = "resources/KeyPapers/Adam_A_Method_for_Stochastic_Optimization_2014.pdf"
+note = "Algorithm 1 on page 2 is the whole optimizer in ten lines."
+
+[[resources]]
+kind = "paper"
+title = "Deep Residual Learning for Image Recognition (ResNet, He et al., 2015)"
+path = "resources/KeyPapers/ResNet_Deep_Residual_Learning_for_Image_Recognition_2015.pdf"
+note = "Figure 1 shows deeper plain networks doing worse on training data; Figure 2 is the residual block."
+
+[[resources]]
+kind = "code"
+title = "XOR Neural Network: use it as a test bed for optimizers"
+path = "resources/Python Code/XOR Neural Network"
+
+[[resources]]
+kind = "book"
+title = "Dive into Deep Learning: optimization and regularization chapters"
+url = "https://d2l.ai"
+
+[[resources]]
+kind = "video"
+title = "PyTorch for Deep Learning & Machine Learning — freeCodeCamp"
+url = "https://www.youtube.com/watch?v=V_xro1bcAuA"
+
+[[quiz]]
+type = "choice"
+question = "What does Adam track that plain SGD does not?"
+choices = [
+  "The validation loss",
+  "Running averages of the gradient and of the squared gradient for each parameter",
+  "The second derivative (Hessian) of the loss",
+  "The best weights seen so far",
+]
+answer = 1
+explain = "Adam's first and second moment estimates give each parameter an adaptive step size."
+
+[[quiz]]
+type = "choice"
+question = "Training loss keeps decreasing while validation loss has started increasing. What is happening?"
+choices = [
+  "Underfitting: the model is too small",
+  "Overfitting: the model is memorising training data",
+  "The learning rate is too low",
+  "The validation set is too large",
+]
+answer = 1
+explain = "A widening gap between training and validation loss is the signature of overfitting."
+
+[[quiz]]
+type = "short"
+question = "Name the regularisation technique that randomly zeros a fraction of activations during training."
+accept = ["dropout", "drop out", "drop-out"]
+explain = "Dropout prevents co-adaptation of units; it is turned off at inference time."
+
+[[quiz]]
+type = "choice"
+question = "Before ResNet, why did a 56-layer plain network do worse than a 20-layer one, even on the training set?"
+choices = [
+  "It overfitted",
+  "It was an optimisation problem: very deep plain networks are hard to train",
+  "It ran out of GPU memory",
+  "The dataset was too small",
+]
+answer = 1
+explain = "Worse *training* error rules out overfitting. Residual connections fixed the optimisation difficulty."
+
+[[quiz]]
+type = "short"
+question = "A residual block outputs x + F(x). What is the + x part usually called? (two words)"
+accept = ["skip connection", "residual connection", "shortcut connection", "identity shortcut", "skip connections", "residual connections"]
+explain = "The skip/residual connection gives gradients a direct path backwards and lets blocks learn small corrections."
+
+[[quiz]]
+type = "open"
+question = "Why do you think nearly every large-model training run uses a learning-rate warmup at the start?"
+model_answer = "At the start, weights are random and Adam's moment estimates are based on very few steps, so gradients and update sizes are noisy and can be very large. A big learning rate at that point can destabilise training or blow up the loss. Warming up from a tiny learning rate lets the statistics and the network settle before taking full-size steps."
+explain = "Warmup then decay (often cosine) is the standard transformer schedule."
+
+[[activity]]
+title = "Swap gradient descent for Adam in the XOR network"
+goal = "Implement Adam from the paper and compare it with plain gradient descent."
+steps = [
+  "Copy resources/Python Code/XOR Neural Network/xor_nn.py to a scratch file (keep the original intact).",
+  "In __init__, create zero arrays m and v for each of W1, b1, W2, b2, a step counter t = 0, and set beta1 = 0.9, beta2 = 0.999, eps = 1e-8, lr = 0.01.",
+  "In backward(), replace each `param -= lr * grad` with Adam: t += 1 (once per step); m = beta1*m + (1-beta1)*grad; v = beta2*v + (1-beta2)*grad**2; m_hat = m/(1-beta1**t); v_hat = v/(1-beta2**t); param -= lr * m_hat/(np.sqrt(v_hat)+eps).",
+  "Run both versions with the same seed and compare the loss printed every 1000 epochs.",
+]
+experiment = [
+  "Use np.random.seed(3), which gets stuck with plain gradient descent in module 5. Does Adam escape?",
+  "Remove the bias correction (use m and v directly) and see how the first few hundred steps change.",
+]
+reflect = "Adam converged faster or more reliably here. Why might SGD with momentum still be preferred in some vision models?"
+
+[[activity]]
+title = "See overfitting with polynomial fits"
+goal = "Watch training error fall while test error rises."
+steps = [
+  "In Python: `import numpy as np; rng=np.random.default_rng(0); x=np.linspace(0,1,12); y=np.sin(2*np.pi*x)+rng.normal(0,0.2,12)`.",
+  "Make held-out data the same way with 100 points: xt, yt.",
+  "For degree in [1, 3, 9, 11]: fit `c=np.polyfit(x,y,degree)` and print training error `np.mean((np.polyval(c,x)-y)**2)` and test error with xt, yt.",
+]
+reflect = "Which degree generalises best? How is a degree-11 polynomial through 12 points like a network that has memorised its training set?"

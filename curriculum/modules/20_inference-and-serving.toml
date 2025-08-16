@@ -1,0 +1,142 @@
+id = "inference-and-serving"
+order = 20
+level = "Graduate"
+title = "Inference and Serving: Making Models Fast and Cheap"
+minutes = 60
+summary = "Decoding, KV caching, sampling, quantization, FlashAttention, PagedAttention and speculative decoding."
+
+lesson = """
+Training happens once; inference happens billions of times. Most of the cost of running LLMs lives here.
+
+**Autoregressive decoding.** An LLM generates one token per forward pass. Processing the prompt (**prefill**) is parallel and compute-bound; generating each new token (**decode**) is sequential and usually **memory-bandwidth-bound**: for every token, all the weights must be read from GPU memory.
+
+**KV cache.** Attention at step t needs the keys and values of every previous token. Recomputing them each step would be quadratic waste, so they are cached. The KV cache grows with sequence length × layers × heads and can exceed the model weights' memory for long contexts and many concurrent users. Many architecture tricks (multi-query / grouped-query attention, DeepSeek's multi-head latent attention) exist mainly to shrink it.
+
+**Sampling.** The model outputs a probability distribution; you choose how to pick from it. **Temperature** rescales it (low = more deterministic, high = more varied); **top-k / top-p (nucleus)** restrict choices to the most likely tokens. Greedy decoding always picks the most likely token.
+
+**Quantization.** Store weights in fewer bits (16 → 8 → 4). Memory and bandwidth drop roughly proportionally, so decoding gets faster, with a small quality loss. This is how a 70B model fits on a workstation and how QLoRA fine-tunes in 4-bit. GGUF files used by Ollama/llama.cpp are quantized weights.
+
+**FlashAttention (2022)** computes exact attention without ever writing the full N×N attention matrix to slow GPU memory, by tiling the work through fast on-chip SRAM. Same result, much less memory traffic, so it's faster and allows longer contexts. The lesson: on GPUs, *IO-awareness* often matters more than FLOP counts.
+
+**PagedAttention / vLLM (2023)** manages the KV cache like an operating system manages virtual memory: fixed-size pages allocated on demand, so little memory is wasted on fragmentation or over-reservation. Combined with **continuous batching** (adding new requests to a running batch as others finish), it multiplies throughput.
+
+**Speculative decoding (2022)**: a small, fast draft model proposes several tokens; the big model verifies them all in one parallel pass and accepts the longest correct prefix. Output distribution is *identical* to the big model's; speedups of 2–3× are typical.
+
+Two more cost levers from the API side: **prompt caching** (reuse the processed prefix of repeated prompts) and **batch APIs** (asynchronous, discounted).
+"""
+
+key_points = [
+  "Decoding is sequential and memory-bandwidth-bound; the KV cache avoids recomputation but costs memory.",
+  "Temperature / top-p control sampling; quantization trades a little quality for big memory and speed gains.",
+  "FlashAttention and PagedAttention are IO/memory-management wins, not approximations.",
+  "Speculative decoding speeds generation without changing the output distribution.",
+]
+
+[[resources]]
+kind = "paper"
+title = "FlashAttention: Fast and Memory-Efficient Exact Attention (2022)"
+path = "resources/KeyPapers/FlashAttention_Fast_and_Memory-Efficient_Exact_Attention_2022.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Efficient Memory Management for LLM Serving with PagedAttention (vLLM, 2023)"
+path = "resources/KeyPapers/vLLM_PagedAttention_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Fast Inference from Transformers via Speculative Decoding (2022)"
+path = "resources/KeyPapers/Speculative_Decoding_2022.pdf"
+
+[[resources]]
+kind = "paper"
+title = "QLoRA: Efficient Finetuning of Quantized LLMs (2023) — 4-bit NormalFloat quantization"
+path = "resources/KeyPapers/QLoRA_Efficient_Finetuning_of_Quantized_LLMs_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Efficient Large Language Models: A Survey (2023)"
+path = "resources/KeyPapers/Efficient_LLMs_2023.pdf"
+
+[[resources]]
+kind = "tool"
+title = "vLLM"
+url = "https://github.com/vllm-project/vllm"
+
+[[resources]]
+kind = "tool"
+title = "Ollama"
+url = "https://ollama.com"
+
+[[quiz]]
+type = "choice"
+question = "Why is the decode phase of LLM inference usually memory-bandwidth-bound?"
+choices = [
+  "Because tokens are very large",
+  "Because generating each token requires reading all the model weights from GPU memory, while doing relatively little computation per byte",
+  "Because the tokenizer runs on the CPU",
+  "Because attention is approximated",
+]
+answer = 1
+explain = "At batch size 1, each token does about one multiply-add per weight read, so memory bandwidth, not compute, is the limit."
+
+[[quiz]]
+type = "short"
+question = "What is the name of the stored keys and values from previous tokens that are reused during generation?"
+accept = ["kv cache", "key value cache", "key-value cache", "kv-cache"]
+explain = "The KV cache trades memory for avoiding recomputation of attention over the whole prefix every step."
+
+[[quiz]]
+type = "choice"
+question = "What happens as you lower the sampling temperature toward 0?"
+choices = [
+  "Outputs become more random and creative",
+  "Outputs become more deterministic, approaching greedy decoding",
+  "The model runs faster",
+  "The context window grows",
+]
+answer = 1
+explain = "Low temperature sharpens the distribution toward the most likely token."
+
+[[quiz]]
+type = "choice"
+question = "Which statement about FlashAttention is correct?"
+choices = [
+  "It approximates attention with low-rank matrices",
+  "It computes exact attention but avoids materialising the full attention matrix in slow GPU memory by tiling",
+  "It removes attention from the transformer",
+  "It only works on CPUs",
+]
+answer = 1
+explain = "FlashAttention is exact; the speedup comes from reducing reads/writes between GPU HBM and on-chip SRAM."
+
+[[quiz]]
+type = "choice"
+question = "In speculative decoding, how does the output compare to running the large model alone?"
+choices = [
+  "Lower quality, but faster",
+  "Identical distribution, because the large model verifies and corrects the draft",
+  "Higher quality, because two models are used",
+  "It depends on the temperature only",
+]
+answer = 1
+explain = "The accept/reject scheme guarantees samples follow the target model's distribution."
+
+[[quiz]]
+type = "open"
+question = "You serve a chat model to many concurrent users and run out of GPU memory long before compute. Name two techniques from this module that help and explain why."
+model_answer = "PagedAttention (vLLM) allocates the KV cache in pages on demand, cutting fragmentation and over-reservation so more sequences fit. Quantizing weights (and/or the KV cache) to 8 or 4 bits frees memory. Grouped-query/multi-query attention shrinks the KV cache per token. Continuous batching then uses the freed memory to serve more requests at once. Prompt caching avoids recomputing shared prefixes."
+explain = "Serving is usually a memory-management problem; the KV cache is the main thing to manage."
+
+[[activity]]
+title = "Feel quantization and sampling on your own machine"
+goal = "Observe speed, memory and output differences directly."
+steps = [
+  "Install Ollama and pull two quantizations of the same model if available, e.g. `ollama pull qwen3:8b` and a q8_0 or fp16 tag from ollama.com/library.",
+  "Run `ollama run <model> --verbose` with the same prompt for each. Compare the 'eval rate' (tokens/s) and memory use (`ollama ps`).",
+  "Through the API (`curl http://localhost:11434/api/generate` with `options: {temperature: 0}` and then `{temperature: 1.5}`), generate the same prompt 3 times each and compare variety.",
+]
+experiment = [
+  "Measure tokens/s for a short vs a very long prompt. Which phase (prefill or decode) dominates as the prompt grows?",
+  "Estimate the KV-cache size for an 8B model with 32 layers, 8 KV heads of dimension 128, 16-bit values, at 32k tokens: 2 × layers × kv_heads × head_dim × tokens × 2 bytes.",
+]
+reflect = "If you had to cut serving cost by half tomorrow, which lever would you pull first, and what would you measure to make sure quality didn't drop?"

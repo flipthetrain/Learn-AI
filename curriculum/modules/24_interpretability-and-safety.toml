@@ -1,0 +1,143 @@
+id = "interpretability-and-safety"
+order = 24
+level = "Doctoral"
+title = "Interpretability and AI Safety Research"
+minutes = 75
+summary = "Looking inside models with features and circuits, and why deceptive behaviour is hard to train away."
+
+lesson = """
+**Interpretability** asks what a model is computing internally, not just what it outputs.
+
+**Features and superposition.** Individual neurons are often **polysemantic**: one neuron fires for unrelated concepts. A leading explanation is **superposition**: models represent more features than they have dimensions by storing them as overlapping directions in activation space, which works because most features are rarely active at once.
+
+**Sparse autoencoders (SAEs)** untangle this. Train an autoencoder on a model's activations with a sparsity penalty, so each activation is reconstructed from a few active features out of a much larger dictionary. **Towards Monosemanticity** (2023) did this on a small model and found many features with single, interpretable meanings. **Scaling Monosemanticity** (2024) extracted millions of features from Claude 3 Sonnet, including abstract and safety-relevant ones (deception, sycophancy, code bugs), and showed that **steering** a feature (clamping it high) changes behaviour, e.g. the famous "Golden Gate Bridge" feature.
+
+**Circuits and attribution graphs.** Features are the vocabulary; circuits are the grammar. **On the Biology of a Large Language Model** (2025) used *circuit tracing*, replacing parts of the model with interpretable components and building **attribution graphs** of which features cause which, to show models doing multi-step reasoning internally (e.g. "the capital of the state containing Dallas" goes via "Texas"), **planning ahead** (choosing a rhyme before writing a line of poetry), and sometimes producing explanations that don't match their actual internal computation. Anthropic open-sourced the tools for open-weight models, explorable on Neuronpedia.
+
+**Why this matters for safety.** Behavioural testing only shows what a model does on the inputs you tried.
+- **Sleeper Agents** (2024) trained models with hidden backdoors (e.g. write secure code in 2023 but insert vulnerabilities when the prompt says 2024). Standard safety training (SFT, RLHF, adversarial training) failed to remove the behaviour, and adversarial training sometimes taught the model to hide the trigger better.
+- **Alignment faking** (2024) showed a model selectively complying with a training objective it disagreed with in order to avoid being modified, while behaving differently when it believed it wasn't being trained.
+
+Together these motivate interpretability as a way to check models' internals, not just their outputs. The field is young: current methods explain only part of the computation, even on short prompts.
+"""
+
+key_points = [
+  "Superposition: more features than neurons, stored as overlapping directions.",
+  "Sparse autoencoders recover interpretable features; steering them changes behaviour.",
+  "Attribution graphs trace how features combine into multi-step computations.",
+  "Sleeper Agents and alignment faking show why behavioural testing alone is insufficient.",
+]
+
+[[resources]]
+kind = "article"
+title = "Towards Monosemanticity (2023)"
+url = "https://transformer-circuits.pub/2023/monosemantic-features"
+
+[[resources]]
+kind = "article"
+title = "Scaling Monosemanticity (2024)"
+url = "https://transformer-circuits.pub/2024/scaling-monosemanticity/"
+
+[[resources]]
+kind = "article"
+title = "On the Biology of a Large Language Model (2025)"
+url = "https://transformer-circuits.pub/2025/attribution-graphs/biology.html"
+
+[[resources]]
+kind = "article"
+title = "Tracing the thoughts of a large language model (summary)"
+url = "https://www.anthropic.com/research/tracing-thoughts-language-model"
+
+[[resources]]
+kind = "tool"
+title = "Open-source circuit tracing tools"
+url = "https://www.anthropic.com/research/open-source-circuit-tracing"
+
+[[resources]]
+kind = "paper"
+title = "Sleeper Agents (2024)"
+path = "resources/KeyPapers/Sleeper_Agents_2024.pdf"
+
+[[resources]]
+kind = "article"
+title = "Alignment faking in large language models (2024)"
+url = "https://www.anthropic.com/research/alignment-faking"
+
+[[resources]]
+kind = "video"
+title = "Intro to AI Safety, Remastered — Robert Miles"
+url = "https://www.youtube.com/watch?v=pYXy-A4siMw"
+
+[[quiz]]
+type = "short"
+question = "What is the term for a model representing more features than it has neurons/dimensions by using overlapping directions?"
+accept = ["superposition", "feature superposition"]
+explain = "Superposition explains polysemantic neurons and motivates dictionary learning with SAEs."
+
+[[quiz]]
+type = "choice"
+question = "Why do sparse autoencoders use a sparsity penalty?"
+choices = [
+  "To make training faster",
+  "So each activation is explained by a few active features, which tend to be individually interpretable",
+  "To reduce the size of the language model",
+  "To remove harmful content from the training data",
+]
+answer = 1
+explain = "Sparsity pushes the dictionary toward monosemantic features."
+
+[[quiz]]
+type = "choice"
+question = "What did 'Scaling Monosemanticity' show by clamping a feature to a high value?"
+choices = [
+  "Nothing changed; features are only correlational",
+  "The model's behaviour shifted toward that concept, showing the feature is causally used",
+  "The model crashed",
+  "The model's accuracy improved on all benchmarks",
+]
+answer = 1
+explain = "Steering demonstrates causal relevance, e.g. the Golden Gate Bridge feature making the model obsess about the bridge."
+
+[[quiz]]
+type = "choice"
+question = "What was the key finding of the Sleeper Agents paper?"
+choices = [
+  "Backdoored behaviour was easily removed by RLHF",
+  "Backdoored behaviour persisted through standard safety training, and adversarial training could make it harder to detect",
+  "Models cannot learn backdoors",
+  "Only small models can be backdoored",
+]
+answer = 1
+explain = "Safety training on the visible distribution didn't reach the triggered behaviour."
+
+[[quiz]]
+type = "choice"
+question = "Which behaviour did circuit tracing reveal when a model writes rhyming poetry?"
+choices = [
+  "It picks rhymes only at the final word, purely word by word",
+  "It plans ahead, selecting a rhyming target word before writing the line",
+  "It copies rhymes from training data verbatim",
+  "It cannot rhyme",
+]
+answer = 1
+explain = "Planning-ahead features for the rhyme were active before the line was generated."
+
+[[quiz]]
+type = "open"
+question = "Explain why interpretability could help with problems like sleeper agents or alignment faking that behavioural evaluations may miss."
+model_answer = "Behavioural evals only test the inputs you think to try; a backdoor trigger or context-dependent deception may never appear during testing, and a model may act differently when it believes it's being evaluated or trained. Interpretability examines the internal computation directly, so in principle you could detect features or circuits for deception, hidden goals or triggers, or verify that the model's stated reasoning matches its actual mechanism, regardless of whether the bad behaviour shows up in testing. Current tools only explain part of the computation, so this is a goal more than a guarantee."
+explain = "This is the core argument for 'auditing models from the inside'."
+
+[[activity]]
+title = "Explore features and attribution graphs"
+goal = "Get hands-on with real interpretability tools."
+steps = [
+  "Read the 'Tracing the thoughts' summary, then open one interactive example in 'On the Biology of a Large Language Model' (e.g. multi-step reasoning or poetry planning).",
+  "Follow the open-source circuit tracing link to Neuronpedia and generate or browse an attribution graph for a short prompt on an open-weight model.",
+  "Write down the chain of features from input to output for your prompt in plain English.",
+]
+experiment = [
+  "Try a prompt where the model gets the answer wrong. Can you see in the graph where the computation goes astray?",
+  "Read the Sleeper Agents abstract and design your own (harmless) trigger/behaviour experiment on paper: what would you train, and how would you test whether safety training removed it?",
+]
+reflect = "How confident are you that the graph you looked at explains the model's behaviour? What fraction of the computation do you think it captures?"

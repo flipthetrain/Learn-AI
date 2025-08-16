@@ -1,0 +1,131 @@
+id = "prompt-engineering"
+order = 10
+level = "Practitioner"
+title = "Prompt Engineering and Context Engineering"
+minutes = 45
+summary = "Get reliable, high-quality output from LLMs by writing clear instructions, giving examples, and managing what goes into the context window."
+
+lesson = """
+A prompt is the model's entire view of your task. The model can't see your intentions, your codebase, or the last meeting: if it isn't in the context, it doesn't exist. **Prompt engineering** is the craft of writing that context so the model reliably does what you want, without changing its weights.
+
+The core techniques:
+- **Be clear and specific.** Say who the audience is, what format you want, how long, and what "good" looks like. A useful test: would a smart new colleague with no background understand the request?
+- **Zero-shot**: just ask. Modern models handle most tasks this way.
+- **Few-shot**: include 2–5 input/output examples. Examples steer format and style more strongly than descriptions do, so make them varied and representative.
+- **System prompts** set the role, rules and output format for a whole conversation, separate from the user's messages.
+- **Chain-of-thought**: asking the model to reason step by step before answering improves multi-step problems (Wei et al., 2022). Today's **reasoning models** do this internally; with them, use the API's thinking/effort setting rather than writing "think step by step".
+- **Structure the input.** Use clear sections or XML-style tags (`<document>`, `<instructions>`) so the model can tell your instructions from the data it should process.
+- **Explain why.** "Keep answers under 100 words because they're shown on a phone screen" works better than "BE BRIEF!!!". Shouting in capitals was a habit for older models; modern models follow calm, reasoned instructions well and can over-apply emphatic ones.
+
+**Context engineering** is the broader version of the same idea for apps and agents: at every step you decide what goes into the window (instructions, retrieved documents, tool results, memory, conversation history), and what stays out. More context is not always better: irrelevant material costs money, adds latency, and distracts the model.
+
+Finally, treat prompts like code: keep a small set of test inputs, change one thing at a time, and compare outputs. That habit grows into proper **evals** (module 16).
+"""
+
+key_points = [
+  "If it isn't in the context, the model doesn't know it: be explicit about task, audience and format.",
+  "Examples (few-shot) steer format and style more strongly than descriptions.",
+  "For reasoning models, use the thinking/effort setting instead of 'think step by step'.",
+  "Context engineering = choosing what goes into the window at each step of an app or agent.",
+]
+
+[[resources]]
+kind = "guide"
+title = "Anthropic Prompt Engineering Guide"
+url = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+
+[[resources]]
+kind = "guide"
+title = "OpenAI Prompt Engineering Guide"
+url = "https://developers.openai.com/api/docs/guides/prompt-engineering"
+
+[[resources]]
+kind = "course"
+title = "Anthropic Courses (GitHub): prompt engineering, real-world prompting, evaluations"
+url = "https://github.com/anthropics/courses"
+
+[[resources]]
+kind = "guide"
+title = "Effective Context Engineering for AI Agents — Anthropic"
+url = "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+
+[[resources]]
+kind = "video"
+title = "How I use LLMs — Andrej Karpathy"
+url = "https://www.youtube.com/watch?v=EWvNQjAaOHw"
+
+[[resources]]
+kind = "paper"
+title = "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022)"
+path = "resources/KeyPapers/Chain-of-Thought_Prompting_Elicits_Reasoning_in_Large_Language_Models_2022.pdf"
+
+[[quiz]]
+type = "choice"
+question = "You want the model to output product descriptions in a very specific style. Which technique usually steers style most effectively?"
+choices = [
+  "Writing 'IMPORTANT: USE THE STYLE' in capital letters",
+  "Including a few example input/output pairs in that style (few-shot)",
+  "Raising the temperature",
+  "Making the prompt as short as possible",
+]
+answer = 1
+explain = "Few-shot examples show the model exactly what you want; they steer format and style more strongly than descriptions."
+
+[[quiz]]
+type = "short"
+question = "What is the name of the prompt that sets the model's role, rules and output format for a whole conversation, separate from user messages?"
+accept = ["system prompt", "system message", "system"]
+explain = "The system prompt applies across the conversation and is where roles, constraints and format rules usually go."
+
+[[quiz]]
+type = "choice"
+question = "You're using a reasoning model with an effort/thinking setting. What's the best way to get more careful reasoning on hard problems?"
+choices = [
+  "Add 'think step by step' to every prompt",
+  "Raise the effort/thinking setting in the API",
+  "Ask the model to answer in one word",
+  "Repeat the question three times",
+]
+answer = 1
+explain = "Reasoning models already think internally; the API's effort or thinking setting controls how much."
+
+[[quiz]]
+type = "choice"
+question = "Why wrap a pasted document in tags like <document>...</document>?"
+choices = [
+  "Tags make the model run faster",
+  "It helps the model separate your instructions from the data it should process",
+  "The API requires XML",
+  "It hides the document from the model",
+]
+answer = 1
+explain = "Clear structure reduces confusion between instructions and content, and makes it easy to refer to sections by name."
+
+[[quiz]]
+type = "open"
+question = "Rewrite this weak prompt into a strong one and explain what you added: 'Summarize this.'"
+model_answer = "A strong version states the audience, purpose, length and format, and marks the input clearly. For example: 'Summarize the meeting notes in <notes> for an executive who missed the meeting. Use 3-5 bullet points covering decisions, owners and deadlines, under 100 words. If no decisions were made, say so.' It adds who it's for, what to include, the format and length, how to handle edge cases, and clear separation of the input."
+explain = "Strong prompts answer: who is this for, what should be included, what format and length, and what to do in edge cases."
+
+[[quiz]]
+type = "open"
+question = "What is context engineering, and why can adding more context to an agent's window make results worse?"
+model_answer = "Context engineering is deciding what information (instructions, retrieved documents, tool results, memory, history) goes into the model's context window at each step. More context isn't free: irrelevant or redundant material costs tokens and latency, can bury the important information (for example the 'lost in the middle' effect), and can distract the model from the task."
+explain = "Curating the context, not just maximizing it, is a core skill for building agents."
+
+[[activity]]
+title = "Iterate on a prompt like an engineer"
+goal = "Feel how much wording, examples and structure change the output."
+steps = [
+  "Pick a task you actually care about, such as summarizing an email thread or classifying support tickets.",
+  "Collect 5 realistic test inputs and save them in a text file.",
+  "Version 1: a one-line prompt. Run all 5 inputs in any chatbot or API and save the outputs.",
+  "Version 2: add audience, format, length and edge-case instructions. Run again.",
+  "Version 3: add 2 few-shot examples. Run again and compare all three versions side by side.",
+]
+experiment = [
+  "Move the instructions from before the document to after it. Does anything change?",
+  "Replace a capitalized command ('NEVER use bullet points') with a calm reason ('Write in prose because this is read aloud'). Compare.",
+  "Work through the 'Real World Prompting' notebook in github.com/anthropics/courses.",
+]
+reflect = "Which change made the biggest difference? How would you know a change helped across 100 inputs, not just 5?"

@@ -1,0 +1,133 @@
+id = "fine-tuning-lora"
+order = 17
+level = "Graduate"
+title = "Fine-Tuning with LoRA and QLoRA"
+minutes = 60
+summary = "When to fine-tune, and how low-rank adapters and 4-bit quantization make it affordable."
+
+lesson = """
+**Fine-tuning** continues training a pre-trained model on your own examples so its weights change. First decide whether you need it:
+- **Prompting** (module 10) is the first resort: instant, cheap, easy to change.
+- **RAG** (module 13) is the right tool for *knowledge*: facts that change or that you need to cite.
+- **Fine-tuning** shines for *behaviour*: a consistent style or format, a narrow task done cheaply by a small model, domain jargon, or distilling a big model's skill into a small one. It's a poor way to inject facts.
+
+**Full fine-tuning** updates every weight. For a 7B model that means storing weights, gradients and Adam optimizer states (two extra values per parameter): well over 100 GB of GPU memory, plus a full copy of the model per task.
+
+**LoRA** (Hu et al., 2021) observes that the *change* to a weight matrix during fine-tuning has low intrinsic rank. So it freezes the original weight matrix W (d × k) and learns the update as the product of two thin matrices:
+
+    W' = W + ΔW = W + B·A        B: d × r,   A: r × k,   r ≪ min(d, k)
+
+With d = k = 4096 and r = 8, ΔW has 16.8M entries but B and A together have only 65,536 trainable parameters, about 0.4%. B starts at zero, so training begins exactly at the original model. The update is scaled by α/r (`lora_alpha`). After training you can merge B·A into W (no inference slowdown) or keep many small adapters, one per task, over one shared base model. (The repo's LoRA readme writes the same product as A × B with the names swapped.)
+
+**QLoRA** (Dettmers et al., 2023) goes further: store the frozen base model in **4-bit** (the NF4 data type, plus double quantization and paged optimizers) and train LoRA adapters in 16-bit on top. A 65B model became trainable on a single 48 GB GPU with almost no quality loss.
+
+Key knobs: rank `r` (capacity), `lora_alpha` (scale), `target_modules` (which matrices get adapters, typically the attention projections and often the MLP), learning rate, and above all **data quality**: a few hundred clean, consistent examples often beat thousands of noisy ones.
+"""
+
+key_points = [
+  "Prompt first, RAG for knowledge, fine-tune for behaviour and format.",
+  "LoRA freezes W and trains a low-rank update ΔW = B·A with rank r, a tiny fraction of the parameters.",
+  "QLoRA = 4-bit frozen base + LoRA adapters, so big models fit on one GPU.",
+  "Data quality matters more than data quantity.",
+]
+
+[[resources]]
+kind = "code"
+title = "LoRA Fine-Tuning example (HuggingFace PEFT on distilgpt2)"
+path = "resources/Python Code/LoRA Fine-Tuning"
+
+[[resources]]
+kind = "animation"
+title = "Manim: how A×B approximates a weight update"
+path = "resources/Manim Animations/lora_rank_decomposition.py"
+note = "Render with: manim -ql lora_rank_decomposition.py LoRARankDecomposition"
+
+[[resources]]
+kind = "paper"
+title = "LoRA: Low-Rank Adaptation of Large Language Models (2021)"
+path = "resources/KeyPapers/LoRA_Low-Rank_Adaptation_of_Large_Language_Models_2021.pdf"
+
+[[resources]]
+kind = "paper"
+title = "QLoRA: Efficient Finetuning of Quantized LLMs (2023)"
+path = "resources/KeyPapers/QLoRA_Efficient_Finetuning_of_Quantized_LLMs_2023.pdf"
+
+[[resources]]
+kind = "video"
+title = "Fine-tuning Large Language Models w/ Example Code — Shaw Talebi"
+url = "https://www.youtube.com/watch?v=eC6Hd1hFvos"
+
+[[resources]]
+kind = "tool"
+title = "HuggingFace PEFT library docs"
+url = "https://huggingface.co/docs/peft"
+
+[[quiz]]
+type = "choice"
+question = "Your support bot needs to answer questions using this week's updated pricing documents. What is the best approach?"
+choices = [
+  "Fine-tune the model every week on the documents",
+  "Retrieve the relevant pricing documents at query time (RAG)",
+  "Train a new model from scratch",
+  "Increase the LoRA rank",
+]
+answer = 1
+explain = "Changing factual knowledge belongs in retrieval; fine-tuning is better for behaviour, style and format."
+
+[[quiz]]
+type = "choice"
+question = "In LoRA, what is trained?"
+choices = [
+  "All the weights of the base model",
+  "Only two small low-rank matrices per adapted layer, with the base weights frozen",
+  "Only the embedding layer",
+  "Only the output layer's bias",
+]
+answer = 1
+explain = "The base W is frozen; the learned update is ΔW = B·A with small rank r."
+
+[[quiz]]
+type = "short"
+question = "A layer has a 1000 × 1000 weight matrix. With LoRA rank r = 4, how many trainable parameters does the adapter add? (number only)"
+accept = ["8000", "8,000", "8 000"]
+explain = "B is 1000 × 4 and A is 4 × 1000: 4,000 + 4,000 = 8,000, versus 1,000,000 for the full matrix."
+
+[[quiz]]
+type = "short"
+question = "QLoRA stores the frozen base model in how many bits per weight?"
+accept = ["4", "4-bit", "4 bit", "four", "4 bits"]
+explain = "QLoRA uses 4-bit NF4 quantization for the frozen base and trains 16-bit LoRA adapters on top."
+
+[[quiz]]
+type = "choice"
+question = "Why is LoRA's B matrix initialised to zero?"
+choices = [
+  "To save memory",
+  "So that ΔW = B·A starts at zero and training begins exactly from the original model",
+  "Because zero matrices train faster",
+  "It isn't; both start random",
+]
+answer = 1
+explain = "With B = 0 the adapted model initially behaves exactly like the base model."
+
+[[quiz]]
+type = "open"
+question = "Explain why LoRA needs so much less GPU memory than full fine-tuning, mentioning gradients and optimizer state."
+model_answer = "In full fine-tuning every parameter needs a gradient plus Adam's two moment estimates, roughly tripling or quadrupling memory on top of the weights. LoRA freezes the base weights, so gradients and optimizer states are needed only for the small A and B matrices, often under 1% of the parameters. The frozen weights still have to be stored (and QLoRA shrinks those to 4-bit), but the training overhead almost disappears."
+explain = "Most training memory goes to gradients and optimizer state, and LoRA only needs them for the adapters."
+
+[[activity]]
+title = "Fine-tune a tiny model with LoRA"
+goal = "See how few parameters LoRA trains, and what an adapter is."
+steps = [
+  "Read resources/Python Code/LoRA Fine-Tuning/readme.md.",
+  "Open lora_finetune.py and find LORA_RANK, LORA_ALPHA and target_modules=[\"c_attn\"] (GPT-2's Q/K/V projection).",
+  "Run `python lora_finetune.py` from that folder. It runs on CPU with distilgpt2. Note the 'trainable params' percentage printed by print_trainable_parameters().",
+  "Find the saved adapter folder and check its size compared with the base model.",
+]
+experiment = [
+  "Change LORA_RANK from 4 to 16 and from 4 to 1. How do the trainable-parameter count and results change?",
+  "The script uses plain LoRA. Sketch what you'd add for QLoRA: a BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4') when loading a larger model on a GPU.",
+  "Render the animation: `manim -ql lora_rank_decomposition.py LoRARankDecomposition` in resources/Manim Animations.",
+]
+reflect = "For a task you care about, would you fine-tune, use RAG, or just prompt? What evidence would change your choice?"

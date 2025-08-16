@@ -1,0 +1,155 @@
+id = "reasoning-models"
+order = 19
+level = "Graduate"
+title = "Reasoning Models and Test-Time Compute"
+minutes = 75
+summary = "From chain-of-thought prompting to RL-trained models that think before they answer."
+
+lesson = """
+For years, the way to get a better model was to train a bigger one. Reasoning models add a second dial: **spend more compute at answer time**.
+
+It started with prompting:
+- **Chain-of-thought (CoT, 2022)**: showing worked examples, or just saying "let's think step by step", makes large models write intermediate steps, which sharply improves math and logic.
+- **Self-consistency (2022)**: sample many reasoning chains and take a majority vote on the final answer. More samples, more accuracy.
+- **Tree of Thoughts (2023)**: treat reasoning as search over branching partial solutions, with the model evaluating and backtracking.
+- **Let's Verify Step by Step (2023)**: a *process* reward model that scores each step beats one that only scores the final answer.
+
+**Reasoning models** (OpenAI o1, DeepSeek-R1, Claude with extended/adaptive thinking, Gemini thinking, Qwen3) internalise this. They are trained with **reinforcement learning on verifiable rewards**: give the model math problems or code tasks with checkable answers, reward correct final answers, and let RL discover that long, self-checking chains of thought pay off. **DeepSeek-R1** (2025) showed this works even starting from pure RL, with behaviours like re-checking and "wait, let me reconsider" emerging on their own. Its RL algorithm, **GRPO** (from DeepSeekMath, 2024), samples a group of answers per prompt and scores each relative to the group average, so no separate critic/value model is needed.
+
+**Test-time compute scaling** (Snell et al., 2024) showed that, for many problems, spending extra inference compute can beat using a much larger model. In practice, APIs expose this as a setting: Claude's `effort` (low → max), OpenAI's reasoning effort, Ollama's `think` flag. Higher settings mean more thinking tokens, higher latency and cost, and usually higher accuracy on hard problems; little gain on easy ones.
+
+A healthy counterpoint: **"Does RL Really Incentivize Reasoning Capacity?" (2025)** found that RL mostly makes good reasoning paths the base model could already sample *more likely* (better pass@1), rather than creating new abilities (at very large pass@k the base model catches up). The debate on what RL adds is ongoing.
+
+Practical rule: with a reasoning model, don't hand-write "think step by step" scaffolding. Pick the effort level, state the task and success criteria clearly, and measure.
+"""
+
+key_points = [
+  "CoT → self-consistency → tree search: more reasoning at inference improves accuracy.",
+  "Reasoning models are trained with RL on verifiable rewards; GRPO avoids a critic model.",
+  "Effort/thinking settings trade tokens, latency and cost for accuracy on hard tasks.",
+  "Open question: does RL create new reasoning or sharpen what the base model could already do?",
+]
+
+[[resources]]
+kind = "code"
+title = "Reasoning Models examples (Claude effort levels, Ollama think on/off)"
+path = "resources/Python Code/Reasoning Models"
+
+[[resources]]
+kind = "paper"
+title = "Chain-of-Thought Prompting Elicits Reasoning (2022)"
+path = "resources/KeyPapers/Chain-of-Thought_Prompting_Elicits_Reasoning_in_Large_Language_Models_2022.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Self-Consistency Improves Chain of Thought Reasoning (2022)"
+path = "resources/KeyPapers/Self-Consistency_Improves_Chain_of_Thought_Reasoning_2022.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Tree of Thoughts (2023)"
+path = "resources/KeyPapers/Tree_of_Thoughts_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Let's Verify Step by Step (2023)"
+path = "resources/KeyPapers/Lets_Verify_Step_by_Step_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "DeepSeekMath — introduces GRPO (2024)"
+path = "resources/KeyPapers/DeepSeekMath_GRPO_2024.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Scaling LLM Test-Time Compute Optimally (2024)"
+path = "resources/KeyPapers/Scaling_Test-Time_Compute_2024.pdf"
+
+[[resources]]
+kind = "paper"
+title = "DeepSeek-R1 (2025)"
+path = "resources/KeyPapers/DeepSeek-R1_2025.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Does Reinforcement Learning Really Incentivize Reasoning Capacity? (2025)"
+path = "resources/KeyPapers/Does_RL_Really_Incentivize_Reasoning_2025.pdf"
+
+[[resources]]
+kind = "video"
+title = "Deep Dive into LLMs like ChatGPT — Andrej Karpathy (RL and thinking chapters)"
+url = "https://www.youtube.com/watch?v=7xTGNNLPyMI"
+
+[[quiz]]
+type = "choice"
+question = "What does self-consistency do?"
+choices = [
+  "Trains the model to agree with itself across conversations",
+  "Samples several reasoning chains and takes a majority vote on the final answer",
+  "Forces the model to use the same wording every time",
+  "Checks each reasoning step with a separate verifier model",
+]
+answer = 1
+explain = "Self-consistency marginalises over reasoning paths by voting on final answers."
+
+[[quiz]]
+type = "short"
+question = "Which RL algorithm, introduced in DeepSeekMath, scores each sampled answer relative to its group and needs no critic model? (acronym)"
+accept = ["GRPO", "group relative policy optimization", "group relative policy optimisation"]
+explain = "GRPO uses the group mean (and spread) of rewards as the baseline instead of a learned value function."
+
+[[quiz]]
+type = "choice"
+question = "Why are math and code popular training domains for reasoning-model RL?"
+choices = [
+  "They are the only tasks users care about",
+  "Answers can be checked automatically, giving a reliable reward signal",
+  "They require the fewest tokens",
+  "They don't need a pre-trained base model",
+]
+answer = 1
+explain = "Verifiable rewards (unit tests, exact numeric answers) avoid needing a learned, hackable reward model."
+
+[[quiz]]
+type = "choice"
+question = "Let's Verify Step by Step compared outcome supervision with process supervision. Which did better?"
+choices = [
+  "Outcome supervision: reward only the final answer",
+  "Process supervision: reward each reasoning step",
+  "They were identical",
+  "Neither beat plain sampling",
+]
+answer = 1
+explain = "Process reward models that judge each step selected correct solutions more reliably."
+
+[[quiz]]
+type = "choice"
+question = "You're classifying 1 million short support tickets into 5 categories. What effort/thinking setting is usually right?"
+choices = [
+  "Maximum effort, accuracy is all that matters",
+  "Low effort (or thinking off), then measure accuracy and raise only if it falls short",
+  "Always medium, the default is always optimal",
+  "It makes no difference to cost",
+]
+answer = 1
+explain = "Thinking tokens cost money and latency; simple, high-volume tasks rarely benefit. Measure before raising it."
+
+[[quiz]]
+type = "open"
+question = "Summarise the claim of 'Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?' and why it matters."
+model_answer = "Measuring pass@k at large k, the paper finds RL-trained models beat their base models at small k (pass@1) but the base model catches up or overtakes at large k. That suggests RL with verifiable rewards mainly makes reasoning paths the base model could already produce more likely (better sampling efficiency) rather than adding fundamentally new reasoning abilities. It matters because it implies the base model's capability bounds what RL can reach, and it shapes where to invest: pre-training, distillation, or better RL."
+explain = "Being able to state a paper's claim, its evidence (pass@k curves) and its implication is the core research-reading skill."
+
+[[activity]]
+title = "Measure the accuracy/cost trade-off yourself"
+goal = "See test-time compute scaling on real problems."
+steps = [
+  "Read resources/Python Code/Reasoning Models/readme.md and problems.py (5 problems with checkable answers).",
+  "Run `python reasoning_ollama.py` with a local reasoning model (e.g. `ollama pull qwen3:8b`) to compare thinking off vs on, and/or `python reasoning_anthropic.py` (needs ANTHROPIC_API_KEY) to compare effort low vs high.",
+  "Open the CSV in the csv/ folder and compare accuracy, output tokens and latency per setting.",
+]
+experiment = [
+  "Add three harder problems to problems.py (with exact answers) and re-run. Does the gap between settings widen?",
+  "Implement self-consistency: run the no-think setting 5 times per problem and majority-vote. Does it close the gap with thinking on? At what token cost?",
+]
+reflect = "For which of your own use cases would you pay for higher effort, and how would you decide using data rather than intuition?"

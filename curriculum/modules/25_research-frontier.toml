@@ -1,0 +1,159 @@
+id = "research-frontier"
+order = 25
+level = "Doctoral"
+title = "The Research Frontier: Reading Papers and Your Capstone"
+minutes = 120
+summary = "How to read research efficiently, map the field with surveys, and finish with a capstone project."
+
+lesson = """
+At this level, the skill that compounds is **reading and doing research**.
+
+**The three-pass method** (Keshav, "How to Read a Paper"):
+1. **First pass (5–10 min)**: title, abstract, introduction, section headings, figures, conclusion. Decide: what problem, what claimed contribution, is it relevant?
+2. **Second pass (~1 hour)**: read the body, skip proofs. Understand figures and tables. Note the key method and the evidence for each claim. Mark unfamiliar references.
+3. **Third pass (hours)**: mentally (or actually) re-implement it. Challenge every assumption. What would you do differently? Where could the result fail?
+
+For each paper you read, write a four-line summary: **problem, method, evidence, limitation**. A growing file of these becomes your personal literature review.
+
+**Map the field with surveys.** Surveys trade depth for breadth and give you a map plus a reading list:
+- *A Survey of Large Language Models* (2023) and *A Comprehensive Overview of LLMs* (2023): architecture, training, adaptation, evaluation.
+- *Efficient Large Language Models: A Survey* (2023): compression, efficient training and inference.
+- *Evaluating LLMs* (2023): how capability and safety are measured.
+- *Formal Aspects of Language Modeling* (2023): rigorous, mathematical lecture notes on what language models are.
+- *Annotated History of Modern AI and Deep Learning* (2022): Schmidhuber's opinionated history, useful for seeing ideas recur.
+Surveys age fast; use them for structure, then follow citations forward (who cited this?) to find recent work.
+
+**Go deep with a course.** **Stanford CS336: Language Modeling from Scratch** builds a tokenizer, transformer, training loop, data pipeline and alignment stage yourself, including GPU kernels and scaling laws. It's the closest thing to doing frontier pre-training on a budget.
+
+**Capstone.** Finish by *producing* something. Options, from most applied to most research-like:
+- **Extend an example** in this repo: add a provider, a harder dataset, or an eval to the RAG, Reasoning Models or MCP examples, and measure the effect.
+- **Build an eval** for a task you care about (see the LLM Evaluation example): 50+ cases, a validated judge, and a comparison of two models or prompts.
+- **Reproduce a result**: train a small GPT with nanochat or Raschka's LLMs-from-scratch, then reproduce one finding (e.g. a scaling trend across 3 model sizes, or the effect of a LoRA rank).
+- **Interpretability probe**: use the open circuit-tracing tools to investigate a behaviour in an open model.
+Write it up like a short paper: question, method, results with numbers, limitations. That write-up is your portfolio.
+"""
+
+key_points = [
+  "Three passes: skim to decide, read to understand, re-derive to critique.",
+  "Summarise every paper as problem, method, evidence, limitation.",
+  "Surveys give a map; citation-chasing forward finds the frontier.",
+  "Finish with a capstone you can show: a measured result plus an honest write-up.",
+]
+
+[[resources]]
+kind = "paper"
+title = "A Survey of Large Language Models (2023)"
+path = "resources/KeyPapers/Survey_of_LLMs_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "A Comprehensive Overview of Large Language Models (2023)"
+path = "resources/KeyPapers/Comprehensive_Overview_of_LLMs_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Efficient Large Language Models: A Survey (2023)"
+path = "resources/KeyPapers/Efficient_LLMs_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Formal Aspects of Language Modeling (2023)"
+path = "resources/KeyPapers/Formal_Aspects_of_Language_Modeling_2023.pdf"
+
+[[resources]]
+kind = "paper"
+title = "Annotated History of Modern AI and Deep Learning (2022)"
+path = "resources/KeyPapers/Annotated_History_of_Modern_AI_2022.pdf"
+
+[[resources]]
+kind = "course"
+title = "Stanford CS336: Language Modeling from Scratch (playlist)"
+url = "https://www.youtube.com/playlist?list=PLoROMvodv4rOY23Y0BoGoBGgQ1zmU_MT_"
+
+[[resources]]
+kind = "code"
+title = "nanochat — Andrej Karpathy"
+url = "https://github.com/karpathy/nanochat"
+
+[[resources]]
+kind = "code"
+title = "Build a Large Language Model (From Scratch) — Sebastian Raschka"
+url = "https://github.com/rasbt/LLMs-from-scratch"
+
+[[resources]]
+kind = "code"
+title = "LLM Evaluation example (starting point for an eval capstone)"
+path = "resources/Python Code/LLM Evaluation"
+
+[[quiz]]
+type = "choice"
+question = "In the three-pass method, what is the main purpose of the first pass?"
+choices = [
+  "Verify every equation",
+  "Get the gist quickly and decide whether the paper is worth reading further",
+  "Re-implement the method",
+  "Read all the references",
+]
+answer = 1
+explain = "The first pass is a 5–10 minute triage: problem, contribution, relevance."
+
+[[quiz]]
+type = "open"
+question = "Name the four parts of the one-paragraph paper summary recommended in this module, and say in a few words what each one captures."
+model_answer = "Problem: what the paper is trying to solve and why it matters. Method: the key idea or technique it proposes. Evidence: the experiments or results that support the claim. Limitation: what it doesn't show, its assumptions, or where it may fail."
+explain = "Problem, method, evidence, limitation: four lines that make papers comparable later."
+
+[[quiz]]
+type = "choice"
+question = "What is a good way to find recent work building on a 2023 survey?"
+choices = [
+  "Only read the survey's own references",
+  "Follow citations forward: look at papers that cite the survey or its key references",
+  "Wait for the next survey",
+  "Search for the survey title on social media",
+]
+answer = 1
+explain = "Backward references show the past; forward citations show the frontier."
+
+[[quiz]]
+type = "choice"
+question = "Which of these is the strongest capstone write-up?"
+choices = [
+  "A list of papers you read",
+  "A demo video with no measurements",
+  "A clear question, a method, results with numbers on a defined test set, and stated limitations",
+  "A summary of a survey paper",
+]
+answer = 2
+explain = "Measured results plus honest limitations are what make work credible."
+
+[[quiz]]
+type = "open"
+question = "Propose your capstone in 3–5 sentences: the question, what you'll build or run, how you'll measure success, and one risk."
+model_answer = "A good proposal states a specific, answerable question (e.g. 'Does hybrid search improve answer accuracy over pure vector search in the RAG example on 50 questions?'), the concrete artifact or experiment, a quantitative success metric with a baseline, and a realistic risk or limitation (e.g. small test set, judge bias, compute limits) with a mitigation."
+explain = "Specific question + measurable outcome + named risk is the shape of every good research plan."
+
+[[activity]]
+title = "Three-pass a paper you haven't read"
+goal = "Practise the reading method on real research."
+steps = [
+  "Pick a paper from resources/KeyPapers you haven't read yet.",
+  "Do the first pass with a 10-minute timer; write the four-line summary (problem, method, evidence, limitation).",
+  "Do the second pass and revise your summary. What changed?",
+  "Find one paper that cites it (search the title on arXiv or Semantic Scholar) and write its four-line summary too.",
+]
+reflect = "Which part of the paper did you understand least, and what would you need to learn to do a third pass?"
+
+[[activity]]
+title = "Capstone"
+goal = "Produce a measured result and a short write-up you can share."
+steps = [
+  "Choose a capstone from the lesson menu (extend an example, build an eval, reproduce a result, or an interpretability probe).",
+  "Write your proposal (the open quiz question above is a good template) and define the baseline and metric before you start.",
+  "Do the work, keeping a log of what you tried, including what failed.",
+  "Write a 1–2 page report: question, method, results table, limitations, next steps. Consider contributing the code back to this repo.",
+]
+experiment = [
+  "Ask the AI tutor (python learn.py --tutor) to critique your proposal like a reviewer.",
+]
+reflect = "What would you study next, and which paper would you read first?"
