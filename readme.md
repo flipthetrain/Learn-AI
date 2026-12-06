@@ -4,11 +4,16 @@ This document provides a curated list of resources for learning Artificial Intel
 
 ## Start Here: Interactive Curriculum
 
-Clone the repo and run:
+Clone the repo and start it with the launcher for your system:
 
-```bash
-python learn.py
-```
+| System | Command |
+|---|---|
+| macOS / Linux / WSL | `./learn.sh` |
+| Windows (Command Prompt, or double-click) | `learn.bat` |
+| Windows (PowerShell) | `.\learn.ps1` |
+| Any (Python 3.11+ already on PATH) | `python learn.py` |
+
+The launchers find Python 3.11+ (using the repo's `.venv` if you've made one), set up UTF-8 output, and pass options through, e.g. `./learn.sh --list` or `learn.bat --tutor`. If PowerShell blocks the script, run `powershell -ExecutionPolicy Bypass -File .\learn.ps1`.
 
 `learn.py` takes you through 25 modules, from "What is AI?" to research frontiers. Each module has a short lesson, links into this repo's papers, code and videos, a quiz, and a hands-on activity. When you pass a module's quiz it suggests the next one. Your progress is saved, and an optional AI tutor (Claude or a local Ollama model) can grade free-text answers and answer your questions. It needs Python 3.11+ and nothing else. See [curriculum/README.md](./curriculum/README.md).
 

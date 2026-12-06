@@ -10,6 +10,18 @@ frontiers. Each module has:
 
 ## Run It
 
+From the repo root, use the launcher for your system:
+
+```bash
+./learn.sh          # macOS / Linux / WSL
+learn.bat           # Windows Command Prompt (or double-click it in Explorer)
+.\learn.ps1         # Windows PowerShell
+```
+
+The launchers find Python 3.11+ (preferring `.venv` if present), set UTF-8 output,
+and forward any options, so all of the commands below also work as `./learn.sh --list` etc.
+If PowerShell refuses to run scripts: `powershell -ExecutionPolicy Bypass -File .\learn.ps1`.
+
 ```bash
 python learn.py              # continue where you left off (Python 3.11+, no dependencies)
 python learn.py --list       # all modules and your progress

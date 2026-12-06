@@ -46,6 +46,8 @@ def log_exception(e):
 # ── Terminal helpers ──────────────────────────────────────────────────────────
 
 COLOR = sys.stdout.isatty() and os.getenv("NO_COLOR") is None
+if COLOR and os.name == "nt":
+    os.system("")  # enables ANSI colour codes in the classic Windows console
 
 def _c(code, s):
     return f"\033[{code}m{s}\033[0m" if COLOR else s
