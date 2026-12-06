@@ -1,8 +1,10 @@
 id = "transformers"
 order = 8
-level = "Undergraduate"
+level = "Core Concepts"
 title = "Attention and the Transformer"
 minutes = 120
+tags = ["transformers", "attention", "architecture", "llm-basics"]
+prereqs = ["tokens-and-embeddings", "math-for-ml"]
 summary = "Self-attention with queries, keys and values, multi-head attention, positional encoding (sinusoidal and RoPE), and the full transformer block."
 
 lesson = """

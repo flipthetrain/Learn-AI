@@ -1,8 +1,10 @@
 id = "training-deep-nets"
 order = 6
-level = "Undergraduate"
+level = "Core Concepts"
 title = "Training Deep Networks: Optimizers, Overfitting and Residual Connections"
 minutes = 75
+tags = ["neural-networks", "training", "optimization"]
+prereqs = ["neural-networks"]
 summary = "The practical tricks that make deep networks trainable: Adam, regularisation, normalisation and residual connections."
 
 lesson = """

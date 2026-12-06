@@ -1,8 +1,10 @@
 id = "alignment"
 order = 18
-level = "Graduate"
+level = "Advanced Topics"
 title = "Alignment: SFT, RLHF, DPO and Constitutional AI"
 minutes = 60
+tags = ["alignment", "training", "safety", "papers"]
+prereqs = ["gpt-and-scaling"]
 summary = "How a raw next-token predictor becomes a helpful, honest, harmless assistant."
 
 lesson = """

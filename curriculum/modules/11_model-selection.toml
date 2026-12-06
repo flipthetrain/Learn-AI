@@ -1,8 +1,10 @@
 id = "model-selection"
 order = 11
-level = "Practitioner"
+level = "Building with LLMs"
 title = "Choosing a Model: Frontier APIs vs Local Open-Weight Models"
 minutes = 45
+tags = ["llm-apps", "local-models", "cost", "ai-literacy"]
+prereqs = ["prompt-engineering"]
 summary = "Trade off capability, cost, latency and privacy, and run an open-weight model on your own machine with Ollama."
 
 lesson = """

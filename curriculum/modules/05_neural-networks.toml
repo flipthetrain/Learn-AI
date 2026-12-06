@@ -1,8 +1,10 @@
 id = "neural-networks"
 order = 5
-level = "Undergraduate"
+level = "Core Concepts"
 title = "Neural Networks and Backpropagation"
 minutes = 90
+tags = ["neural-networks", "training", "foundations"]
+prereqs = ["math-for-ml"]
 summary = "Neurons, layers, activations, loss and gradient descent, built up to a working network that learns XOR."
 
 lesson = """

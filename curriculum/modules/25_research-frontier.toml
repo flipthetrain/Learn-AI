@@ -1,8 +1,10 @@
 id = "research-frontier"
 order = 25
-level = "Doctoral"
+level = "Research"
 title = "The Research Frontier: Reading Papers and Your Capstone"
 minutes = 120
+tags = ["research", "papers", "capstone"]
+prereqs = ["gpt-and-scaling"]
 summary = "How to read research efficiently, map the field with surveys, and finish with a capstone project."
 
 lesson = """

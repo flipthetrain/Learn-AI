@@ -1,8 +1,10 @@
 id = "tool-use-and-agents"
 order = 14
-level = "Practitioner"
+level = "Building with LLMs"
 title = "Tool Use and AI Agents"
 minutes = 60
+tags = ["agents", "tool-use", "llm-apps", "hands-on"]
+prereqs = ["structured-output"]
 summary = "Let models call functions, loop over results, and complete multi-step tasks, and know when a simple workflow is better than an agent."
 
 lesson = """

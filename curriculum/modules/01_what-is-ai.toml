@@ -1,8 +1,10 @@
 id = "what-is-ai"
 order = 1
-level = "High School"
+level = "Basics"
 title = "What Is AI? Machine Learning and LLMs in Plain English"
 minutes = 30
+tags = ["ai-literacy", "foundations", "llm-basics"]
+prereqs = []
 summary = "The big picture: AI vs machine learning vs deep learning, and what a large language model actually does."
 
 lesson = """
@@ -43,7 +45,7 @@ url = "https://www.elementsofai.com/"
 
 [[resources]]
 kind = "guide"
-title = "README: High School Level"
+title = "README: Level 1 · Basics"
 path = "README.md"
 note = "See the 'Introduction to AI Concepts' section."
 

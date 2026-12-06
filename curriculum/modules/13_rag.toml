@@ -1,8 +1,10 @@
 id = "rag"
 order = 13
-level = "Practitioner"
+level = "Building with LLMs"
 title = "Retrieval-Augmented Generation (RAG)"
 minutes = 60
+tags = ["rag", "embeddings", "llm-apps", "hands-on"]
+prereqs = ["prompt-engineering", "python-for-ai"]
 summary = "Ground model answers in your own documents by retrieving relevant passages at query time."
 
 lesson = """

@@ -1,8 +1,10 @@
 id = "gpt-and-scaling"
 order = 9
-level = "Undergraduate"
+level = "Core Concepts"
 title = "GPT, BERT and Scaling Laws"
 minutes = 90
+tags = ["transformers", "scaling", "pretraining", "papers"]
+prereqs = ["transformers"]
 summary = "How the transformer became today's LLMs: encoder vs decoder models, GPT-1 to GPT-3, emergent few-shot learning, and the scaling laws that guide training."
 
 lesson = """

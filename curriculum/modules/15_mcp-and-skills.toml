@@ -1,8 +1,10 @@
 id = "mcp-and-skills"
 order = 15
-level = "Practitioner"
+level = "Building with LLMs"
 title = "Model Context Protocol (MCP) and Agent Skills"
 minutes = 50
+tags = ["agents", "mcp", "tool-use", "llm-apps"]
+prereqs = ["tool-use-and-agents"]
 summary = "Make tools pluggable with MCP servers, and give agents on-demand expertise with skills."
 
 lesson = """

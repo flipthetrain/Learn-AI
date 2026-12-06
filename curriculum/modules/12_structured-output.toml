@@ -1,8 +1,10 @@
 id = "structured-output"
 order = 12
-level = "Practitioner"
+level = "Building with LLMs"
 title = "Structured Output: Getting Reliable JSON"
 minutes = 40
+tags = ["llm-apps", "prompting", "hands-on"]
+prereqs = ["prompt-engineering", "python-for-ai"]
 summary = "Constrain model output to a schema so your code can parse it every time."
 
 lesson = """

@@ -1,8 +1,10 @@
 id = "evals"
 order = 16
-level = "Practitioner"
+level = "Building with LLMs"
 title = "Evaluating LLM Applications"
 minutes = 50
+tags = ["evals", "llm-apps", "hands-on"]
+prereqs = ["structured-output"]
 summary = "Measure quality with code checks, LLM judges and human review so you know whether a change actually helped."
 
 lesson = """

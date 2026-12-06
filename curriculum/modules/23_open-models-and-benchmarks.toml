@@ -1,8 +1,10 @@
 id = "open-models-and-benchmarks"
 order = 23
-level = "Doctoral"
+level = "Research"
 title = "Reading Tech Reports and Benchmarks"
 minutes = 75
+tags = ["open-models", "evals", "research", "papers"]
+prereqs = ["gpt-and-scaling", "evals"]
 summary = "How frontier models are really built, and how (not) to trust the numbers used to compare them."
 
 lesson = """

@@ -1,8 +1,10 @@
 id = "interpretability-and-safety"
 order = 24
-level = "Doctoral"
+level = "Research"
 title = "Interpretability and AI Safety Research"
 minutes = 75
+tags = ["interpretability", "safety", "research", "transformers"]
+prereqs = ["transformers", "alignment"]
 summary = "Looking inside models with features and circuits, and why deceptive behaviour is hard to train away."
 
 lesson = """

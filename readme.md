@@ -15,30 +15,30 @@ Clone the repo and start it with the launcher for your system:
 
 The launchers find Python 3.11+ (using the repo's `.venv` if you've made one), set up UTF-8 output, and pass options through, e.g. `./learn.sh --list` or `learn.bat --tutor`. If PowerShell blocks the script, run `powershell -ExecutionPolicy Bypass -File .\learn.ps1`.
 
-`learn.py` takes you through 25 modules, from "What is AI?" to research frontiers. Each module has a short lesson, links into this repo's papers, code and videos, a quiz, and a hands-on activity. When you pass a module's quiz it suggests the next one. Your progress is saved, and an optional AI tutor (Claude or a local Ollama model) can grade free-text answers and answer your questions. It needs Python 3.11+ and nothing else. See [curriculum/README.md](./curriculum/README.md).
+`learn.py` takes you through 25 modules, from "What is AI?" to research frontiers. You can follow them in order or slice them: by goal path (e.g. *Transformers Deep Dive*, *Ship LLM Applications*), level, topic, "everything I need for module X", search, or your own hand-picked list. Each module has a short lesson, links into this repo's papers, code and videos, a quiz, and a hands-on activity. When you pass a module's quiz it suggests the next one. Your progress is saved, and an optional AI tutor (Claude or a local Ollama model) can grade free-text answers and answer your questions. It needs Python 3.11+ and nothing else. See [curriculum/README.md](./curriculum/README.md).
 
 ## Table of Contents
 
 - [Start Here: Interactive Curriculum](#start-here-interactive-curriculum)
 - [Recommended Learning Order](#recommended-learning-order)
-- [High School Level](#high-school-level)
+- [Level 1: Basics](#level-1-basics)
   - [Introduction to Programming](#introduction-to-programming)
   - [Introduction to AI Concepts](#introduction-to-ai-concepts)
   - [Mathematics Foundations](#mathematics-foundations)
   - [Computer Science Basics](#computer-science-basics)
-- [Undergraduate Level](#undergraduate-level)
+- [Level 2: Core Concepts](#level-2-core-concepts)
   - [Essential Mathematics](#essential-mathematics)
   - [Essential Python](#essential-python)
   - [Foundational AI & Deep Learning](#foundational-ai--deep-learning)
   - [Foundational Papers](#foundational-papers)
-- [Practitioner Level (2.5)](#practitioner-level-25)
+- [Level 3: Building with LLMs](#level-3-building-with-llms)
   - [Prompt Engineering & API Usage](#prompt-engineering--api-usage)
   - [Model Selection & Cost Guidance](#model-selection--cost-guidance)
   - [RAG & Knowledge Systems](#rag--knowledge-systems)
   - [Building LLM Applications](#building-llm-applications)
   - [Model Context Protocol (MCP) & Agent Skills](#model-context-protocol-mcp--agent-skills)
   - [Evaluating LLM Applications](#evaluating-llm-applications)
-- [Graduate Level](#graduate-level)
+- [Level 4: Advanced Topics](#level-4-advanced-topics)
   - [Advanced Language Models](#advanced-language-models)
   - [Key Methods & Optimizations](#key-methods--optimizations)
   - [Reasoning Models & Test-Time Compute](#reasoning-models--test-time-compute)
@@ -50,7 +50,7 @@ The launchers find Python 3.11+ (using the repo's `.venv` if you've made one), s
   - [AI Tools & Frameworks](#ai-tools--frameworks)
   - [Practical Code Examples](#practical-code-examples)
   - [Manim Animations](#manim-animations)
-- [Doctoral Level & Research](#doctoral-level--research)
+- [Level 5: Research](#level-5-research)
   - [Surveys and Overviews](#surveys-and-overviews)
   - [Specialized Topics](#specialized-topics)
   - [Open Models (2024–2025)](#open-models-20242025)
@@ -66,15 +66,20 @@ The launchers find Python 3.11+ (using the repo's `.venv` if you've made one), s
 
 ## Recommended Learning Order
 
-A structured path for learning AI, especially focusing on LLMs:
+A structured path for learning AI, especially focusing on LLMs. The guide is organised into five levels. If you mainly want to build applications, you can go straight from Level 1 to Level 3 and come back to Level 2 later. The [interactive curriculum](#start-here-interactive-curriculum) also offers goal-based paths through the same material.
 
-1.  **Foundations (Undergraduate Level)**:
+1.  **Basics (Level 1)**:
+    *   **Programming**: Learn enough Python to read and run the examples in this repo.
+    *   **AI Concepts**: Understand what AI, machine learning and LLMs are, and what they can and can't do.
+    *   **Math Intuition**: Get comfortable with functions, vectors and probability. Intuition first, notation later.
+
+2.  **Core Concepts (Level 2)**:
     *   **Mathematics**: Solidify your understanding of Linear Algebra, Calculus, Probability, and Statistics.
     *   **Python**: Become proficient in Python and its scientific computing libraries (NumPy, PyTorch).
     *   **Deep Learning Basics**: Learn about neural networks, backpropagation, and fundamental architectures. Work through Andrej Karpathy's "Neural Networks: Zero to Hero".
     *   **Transformers**: Understand the Transformer architecture, which is the foundation of modern LLMs. Watch 3Blue1Brown's transformer chapters, then read "Attention Is All You Need".
 
-1.5. **Production Skills (Practitioner Level)**:
+3.  **Building with LLMs (Level 3)**:
     *   **Prompt Engineering**: Learn systematic techniques for getting reliable, high-quality outputs from LLMs.
     *   **Model Selection**: Understand the cost/capability tradeoffs between frontier APIs (Claude, GPT, Gemini) and local open-weight models (Llama, Qwen, DeepSeek, Gemma, gpt-oss).
     *   **RAG**: Build retrieval-augmented systems that give models access to your own documents and data.
@@ -82,14 +87,14 @@ A structured path for learning AI, especially focusing on LLMs:
     *   **Agents & Tool Use**: Learn how LLMs can call external tools, browse the web, and complete multi-step tasks autonomously.
     *   **MCP & Evals**: Connect agents to tools with the Model Context Protocol, and measure quality with evals before shipping.
 
-2.  **Core LLM Concepts (Graduate Level)**:
+4.  **Advanced Topics (Level 4)**:
     *   **GPT Series**: Read the foundational GPT papers (GPT-1, GPT-2, GPT-3) to understand the evolution of generative pre-trained models.
     *   **Fine-tuning & RLHF**: Learn about techniques like fine-tuning, Reinforcement Learning from Human Feedback (RLHF), and parameter-efficient methods (LoRA).
     *   **Reasoning Models**: Understand how RL on verifiable rewards (DeepSeek-R1, GRPO) produces models that "think" before answering, and how to trade test-time compute for accuracy.
     *   **Multimodal Models**: Understand how vision encoders are connected to LLMs, and how to use image inputs via the OpenAI and Anthropic APIs.
     *   **LLM Development**: Watch courses on building and developing LLMs to translate theory into practice (Stanford CS336 is the most complete).
 
-3.  **Advanced Topics & Research (Doctoral Level)**:
+5.  **Research (Level 5)**:
     *   **Efficiency**: Study methods for making LLMs more efficient (e.g., FlashAttention, PagedAttention, speculative decoding).
     *   **Scaling Laws**: Understand how loss scales with parameters, data and compute (Kaplan, Chinchilla), and how test-time compute adds a new axis.
     *   **Safety & Interpretability**: Explore research on AI alignment, constitutional AI, sparse autoencoders, and circuit tracing.
@@ -97,9 +102,9 @@ A structured path for learning AI, especially focusing on LLMs:
 
 ---
 
-## High School Level
+## Level 1: Basics
 
-This section provides introductory resources for high school students interested in AI and computer science.
+Start here if you're new to programming or AI. No prior experience assumed.
 
 ### Introduction to Programming
 
@@ -138,7 +143,9 @@ This section provides introductory resources for high school students interested
 
 ---
 
-## Undergraduate Level
+## Level 2: Core Concepts
+
+How it actually works: the maths, neural networks, embeddings and the transformer architecture, plus the papers that introduced them.
 
 ### Essential Mathematics
 *   **Videos:**
@@ -194,9 +201,9 @@ This section provides introductory resources for high school students interested
 
 ---
 
-## Practitioner Level (2.5)
+## Level 3: Building with LLMs
 
-For people who want to **build and ship real LLM applications** without going through the full graduate curriculum. Prerequisites: basic Python (Undergraduate Level), familiarity with what transformers are. No deep math required.
+For people who want to **build and ship real LLM applications**. Prerequisites: basic Python (Level 1) and a rough idea of what a transformer is (Level 2 helps but isn't required). No deep math required.
 
 ### Prompt Engineering & API Usage
 *   **Courses & Guides:**
@@ -340,7 +347,9 @@ LLM output is non-deterministic and open-ended, so "it looked fine when I tried 
 
 ---
 
-## Graduate Level
+## Level 4: Advanced Topics
+
+How models are trained, fine-tuned, aligned and served, plus reasoning models, multimodal models and agents in depth.
 
 ### Advanced Language Models
 *   **Papers:**
@@ -572,7 +581,9 @@ Built with [Manim Community Edition](https://www.manim.community/) — the same 
 
 ---
 
-## Doctoral Level & Research
+## Level 5: Research
+
+Surveys, frontier technical reports, interpretability and benchmarks: reading at the edge of the field.
 
 ### Surveys and Overviews
 *   **[A Survey of Large Language Models (2023)](./resources/KeyPapers/Survey_of_LLMs_2023.pdf)** ([External](https://arxiv.org/abs/2303.18223))

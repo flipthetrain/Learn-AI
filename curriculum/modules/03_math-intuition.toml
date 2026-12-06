@@ -1,8 +1,10 @@
 id = "math-intuition"
 order = 3
-level = "High School"
+level = "Basics"
 title = "Math Intuition: Functions, Vectors and Probability"
 minutes = 40
+tags = ["math", "foundations"]
+prereqs = []
 summary = "The three mathematical ideas behind all of AI, explained with pictures and everyday examples instead of heavy notation."
 
 lesson = """

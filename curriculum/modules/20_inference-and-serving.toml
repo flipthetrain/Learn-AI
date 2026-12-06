@@ -1,8 +1,10 @@
 id = "inference-and-serving"
 order = 20
-level = "Graduate"
+level = "Advanced Topics"
 title = "Inference and Serving: Making Models Fast and Cheap"
 minutes = 60
+tags = ["inference", "efficiency", "local-models", "transformers"]
+prereqs = ["transformers", "model-selection"]
 summary = "Decoding, KV caching, sampling, quantization, FlashAttention, PagedAttention and speculative decoding."
 
 lesson = """

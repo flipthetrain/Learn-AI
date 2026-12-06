@@ -1,8 +1,10 @@
 id = "prompt-engineering"
 order = 10
-level = "Practitioner"
+level = "Building with LLMs"
 title = "Prompt Engineering and Context Engineering"
 minutes = 45
+tags = ["prompting", "llm-apps", "ai-literacy"]
+prereqs = ["what-is-ai"]
 summary = "Get reliable, high-quality output from LLMs by writing clear instructions, giving examples, and managing what goes into the context window."
 
 lesson = """

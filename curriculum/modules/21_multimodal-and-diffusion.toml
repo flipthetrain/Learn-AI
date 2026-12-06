@@ -1,8 +1,10 @@
 id = "multimodal-and-diffusion"
 order = 21
-level = "Graduate"
+level = "Advanced Topics"
 title = "Multimodal Models and Diffusion"
 minutes = 60
+tags = ["multimodal", "diffusion", "architecture", "papers"]
+prereqs = ["transformers", "training-deep-nets"]
 summary = "How models see images (ViT, CLIP, LLaVA) and how they generate them (diffusion)."
 
 lesson = """

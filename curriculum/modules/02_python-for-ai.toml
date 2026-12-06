@@ -1,8 +1,10 @@
 id = "python-for-ai"
 order = 2
-level = "High School"
+level = "Basics"
 title = "Python and NumPy: The Language of AI"
 minutes = 45
+tags = ["python", "foundations", "hands-on"]
+prereqs = []
 summary = "Why Python dominates AI, how to set up a clean environment, and the NumPy array basics every later module uses."
 
 lesson = """

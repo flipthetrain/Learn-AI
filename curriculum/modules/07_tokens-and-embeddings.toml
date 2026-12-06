@@ -1,8 +1,10 @@
 id = "tokens-and-embeddings"
 order = 7
-level = "Undergraduate"
+level = "Core Concepts"
 title = "Tokens and Embeddings: Turning Text into Vectors"
 minutes = 75
+tags = ["nlp", "embeddings", "tokenization", "llm-basics"]
+prereqs = ["neural-networks"]
 summary = "How text becomes token IDs with Byte-Pair Encoding, and how tokens become vectors that capture meaning, from Word2Vec to contextual embeddings."
 
 lesson = """

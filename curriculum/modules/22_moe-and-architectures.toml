@@ -1,8 +1,10 @@
 id = "moe-and-architectures"
 order = 22
-level = "Graduate"
+level = "Advanced Topics"
 title = "Architectures Beyond the Basic Transformer: MoE, Long Context, SSMs"
 minutes = 60
+tags = ["architecture", "transformers", "efficiency", "papers"]
+prereqs = ["transformers"]
 summary = "Mixture-of-Experts, recurrence for long context, state-space models, and encoder vs decoder designs."
 
 lesson = """

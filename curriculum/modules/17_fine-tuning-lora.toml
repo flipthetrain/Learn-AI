@@ -1,8 +1,10 @@
 id = "fine-tuning-lora"
 order = 17
-level = "Graduate"
+level = "Advanced Topics"
 title = "Fine-Tuning with LoRA and QLoRA"
 minutes = 60
+tags = ["fine-tuning", "training", "efficiency", "hands-on"]
+prereqs = ["training-deep-nets", "gpt-and-scaling"]
 summary = "When to fine-tune, and how low-rank adapters and 4-bit quantization make it affordable."
 
 lesson = """

@@ -1,0 +1,95 @@
+# Goal paths: curated, ordered routes through the curriculum.
+#
+#   id          used with:  python learn.py --path <id>
+#   modules     module ids, in the order to study them
+#   optional    module ids in `modules` that a learner can skip if they know the material
+#
+# Every id is checked by:  python learn.py --validate
+
+[[path]]
+id = "transformers"
+title = "Transformers Deep Dive"
+audience = "Anyone who wants to really understand how transformer models work"
+description = "From the maths behind attention to building a GPT, making it fast, its architectural variants, and looking inside a trained one."
+modules = ["math-for-ml", "tokens-and-embeddings", "transformers", "gpt-and-scaling", "inference-and-serving", "moe-and-architectures", "interpretability-and-safety"]
+optional = ["math-for-ml", "interpretability-and-safety"]
+
+[[path]]
+id = "llm-apps"
+title = "Ship LLM Applications"
+audience = "Software developers adding LLM features to products"
+description = "The practical path: prompting, choosing models, structured output, RAG, tools and agents, MCP, evals, and when to use reasoning models."
+modules = ["what-is-ai", "prompt-engineering", "model-selection", "structured-output", "rag", "tool-use-and-agents", "mcp-and-skills", "evals", "reasoning-models", "inference-and-serving"]
+optional = ["what-is-ai", "inference-and-serving"]
+
+[[path]]
+id = "agents"
+title = "Agents, Tools & MCP"
+audience = "Developers building agents that take actions"
+description = "Function calling, the agent loop, connecting tools through MCP, measuring agents with evals, and using reasoning models in agents."
+modules = ["prompt-engineering", "structured-output", "tool-use-and-agents", "mcp-and-skills", "evals", "reasoning-models", "open-models-and-benchmarks"]
+optional = ["prompt-engineering", "open-models-and-benchmarks"]
+
+[[path]]
+id = "train-and-finetune"
+title = "Train & Fine-Tune Models"
+audience = "ML engineers who want to adapt open models"
+description = "How networks train, how GPT-style models are pre-trained, then fine-tuning with LoRA, alignment with RLHF/DPO, and training reasoning models with RL."
+modules = ["neural-networks", "training-deep-nets", "gpt-and-scaling", "fine-tuning-lora", "alignment", "reasoning-models", "evals", "inference-and-serving"]
+optional = ["neural-networks", "inference-and-serving"]
+
+[[path]]
+id = "foundations"
+title = "Foundations From Zero"
+audience = "Beginners and students with no ML background"
+description = "Python, the maths you need, neural networks, embeddings and transformers, in the order they build on each other."
+modules = ["what-is-ai", "python-for-ai", "math-intuition", "math-for-ml", "neural-networks", "training-deep-nets", "tokens-and-embeddings", "transformers", "gpt-and-scaling"]
+optional = []
+
+[[path]]
+id = "ai-literacy"
+title = "AI Literacy for Decision-Makers"
+audience = "Managers, product people and anyone who needs to understand AI without coding"
+description = "What LLMs are, how to use them well, what they cost, how RAG and agents work, how quality is measured, and the main safety questions."
+modules = ["what-is-ai", "prompt-engineering", "model-selection", "rag", "tool-use-and-agents", "evals", "reasoning-models", "interpretability-and-safety"]
+optional = ["reasoning-models", "interpretability-and-safety"]
+
+[[path]]
+id = "local-models"
+title = "Run Open Models Locally"
+audience = "Developers who want private, offline or low-cost LLMs"
+description = "Choosing open-weight models, running them with Ollama, making them fast, fine-tuning them, and reading their technical reports."
+modules = ["python-for-ai", "model-selection", "inference-and-serving", "structured-output", "rag", "fine-tuning-lora", "open-models-and-benchmarks"]
+optional = ["python-for-ai", "open-models-and-benchmarks"]
+
+[[path]]
+id = "efficiency"
+title = "Efficiency & Scaling"
+audience = "Engineers and researchers who care about compute, memory and cost"
+description = "Scaling laws, the cost of attention, fast inference, quantization and LoRA, and sparse architectures like Mixture-of-Experts."
+modules = ["training-deep-nets", "transformers", "gpt-and-scaling", "inference-and-serving", "fine-tuning-lora", "moe-and-architectures"]
+optional = ["training-deep-nets"]
+
+[[path]]
+id = "safety"
+title = "Alignment, Safety & Interpretability"
+audience = "Anyone interested in making AI systems safe and understandable"
+description = "How models are aligned (RLHF, DPO, Constitutional AI), what reasoning-model training changes, how we evaluate them, and how interpretability looks inside."
+modules = ["what-is-ai", "gpt-and-scaling", "alignment", "reasoning-models", "evals", "open-models-and-benchmarks", "interpretability-and-safety"]
+optional = ["what-is-ai"]
+
+[[path]]
+id = "research"
+title = "Research Track"
+audience = "Graduate students and researchers"
+description = "The core architecture and training papers, alignment and reasoning, frontier models and benchmarks, interpretability, and how to read papers and run a capstone project."
+modules = ["transformers", "gpt-and-scaling", "alignment", "reasoning-models", "moe-and-architectures", "multimodal-and-diffusion", "open-models-and-benchmarks", "interpretability-and-safety", "research-frontier"]
+optional = []
+
+[[path]]
+id = "multimodal"
+title = "Vision, Multimodal & Image Generation"
+audience = "Developers and researchers working with images"
+description = "Transformers for images (ViT), aligning images and text (CLIP), vision-language models, and diffusion image generation."
+modules = ["neural-networks", "transformers", "multimodal-and-diffusion"]
+optional = ["neural-networks"]

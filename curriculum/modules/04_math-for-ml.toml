@@ -1,8 +1,10 @@
 id = "math-for-ml"
 order = 4
-level = "Undergraduate"
+level = "Core Concepts"
 title = "The Math of Machine Learning: Linear Algebra, Gradients and Softmax"
 minutes = 75
+tags = ["math", "foundations"]
+prereqs = ["math-intuition", "python-for-ai"]
 summary = "Dot products and matrix multiplication, derivatives and the chain rule, and how softmax turns scores into probabilities."
 
 lesson = """
@@ -46,7 +48,7 @@ url = "https://mml-book.github.io/"
 
 [[resources]]
 kind = "guide"
-title = "README: Undergraduate Level → Essential Mathematics"
+title = "README: Level 2 · Core Concepts → Essential Mathematics"
 path = "README.md"
 
 [[quiz]]

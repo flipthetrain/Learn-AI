@@ -1,7 +1,7 @@
 # Learn-AI Interactive Curriculum
 
-A guided path through this repository: 25 modules from "What is AI?" to research
-frontiers. Each module has:
+A guided path through this repository: 25 modules across five levels, from
+Level 1 · Basics ("What is AI?") to Level 5 · Research. Each module has:
 
 - **Lesson**: a short explanation in the terminal
 - **Go deeper**: links to this repo's papers, code examples, animations and vetted videos
@@ -31,6 +31,38 @@ python learn.py --reset      # clear progress
 
 Progress is saved in `.learn_progress.json` at the repo root (git-ignored).
 
+## Slice the Curriculum Your Way
+
+The start menu, or a command-line flag, picks your **active path**. `[n]ext`/`[p]rev`,
+the progress view and "continue" all follow it. Quiz results count in every path.
+
+| Slice | Menu | Command line |
+|---|---|---|
+| Full curriculum, beginner → research | 1 | (default) |
+| **Goal paths**: curated routes such as Transformers Deep Dive, Ship LLM Applications, Agents & MCP, Train & Fine-Tune | 2 | `--path transformers` (list them: `--paths`) |
+| One level (1 Basics … 5 Research) | 3 | `--level advanced` or `--level 4` |
+| One topic tag | 4 | `--tag efficiency` (list them: `--tags`) |
+| Everything I need for X: a module plus all its prerequisites | 5 | `--target reasoning-models` |
+| Search lessons and resources | 6 | `--search "kv cache"` |
+| My own path, hand-picked | 7 | (menu only) |
+
+Add `--list` to any slice to print it without starting, e.g.
+`./learn.sh --path transformers --list`.
+
+| Goal path | For |
+|---|---|
+| `transformers` | Understanding how transformers work, from maths to internals |
+| `llm-apps` | Developers shipping LLM features |
+| `agents` | Tool use, agent loops, MCP, agent evals |
+| `train-and-finetune` | Training, LoRA, alignment and RL for reasoning |
+| `foundations` | Beginners: Python and maths through to GPT |
+| `ai-literacy` | Non-coders and decision-makers |
+| `local-models` | Private, offline or low-cost open models |
+| `efficiency` | Scaling laws, fast inference, quantization, MoE |
+| `safety` | Alignment, evaluation and interpretability |
+| `research` | Graduate students and researchers |
+| `multimodal` | Vision, CLIP, VLMs and diffusion |
+
 ## Optional AI Tutor
 
 Without a tutor, open questions are self-graded against a model answer. With one,
@@ -54,11 +86,11 @@ LEARN_TUTOR=ollama LEARN_OLLAMA_MODEL=qwen3:8b python learn.py  # local, free (o
 
 | Level | Modules |
 |---|---|
-| High School | 1 What is AI · 2 Python for AI · 3 Math intuition |
-| Undergraduate | 4 Math for ML · 5 Neural networks · 6 Training deep nets · 7 Tokens & embeddings · 8 Transformers · 9 GPT & scaling laws |
-| Practitioner | 10 Prompt engineering · 11 Model selection · 12 Structured output · 13 RAG · 14 Tool use & agents · 15 MCP & skills · 16 Evals |
-| Graduate | 17 Fine-tuning & LoRA · 18 Alignment · 19 Reasoning models · 20 Inference & serving · 21 Multimodal & diffusion · 22 MoE & architectures |
-| Doctoral | 23 Open models & benchmarks · 24 Interpretability & safety · 25 Research frontier & capstone |
+| 1 · Basics | 1 What is AI · 2 Python for AI · 3 Math intuition |
+| 2 · Core Concepts | 4 Math for ML · 5 Neural networks · 6 Training deep nets · 7 Tokens & embeddings · 8 Transformers · 9 GPT & scaling laws |
+| 3 · Building with LLMs | 10 Prompt engineering · 11 Model selection · 12 Structured output · 13 RAG · 14 Tool use & agents · 15 MCP & skills · 16 Evals |
+| 4 · Advanced Topics | 17 Fine-tuning & LoRA · 18 Alignment · 19 Reasoning models · 20 Inference & serving · 21 Multimodal & diffusion · 22 MoE & architectures |
+| 5 · Research | 23 Open models & benchmarks · 24 Interpretability & safety · 25 Research frontier & capstone |
 
 Already know the basics? Jump in at any module; nothing is locked. `learn.py`
 just suggests the first module you haven't passed.
@@ -70,17 +102,23 @@ Modules are TOML files in [`modules/`](./modules/), named `NN_id.toml`. Copy
 
 | Field | Required | Notes |
 |---|---|---|
-| `id`, `order`, `level`, `title`, `summary` | yes | `level` is one of High School, Undergraduate, Practitioner, Graduate, Doctoral |
+| `id`, `order`, `level`, `title`, `summary` | yes | `level` is one of Basics, Core Concepts, Building with LLMs, Advanced Topics, Research |
 | `minutes` | no | estimated time |
+| `tags` | yes | topic tags for the "By topic" slice; reuse existing tags where possible (`--tags`) |
+| `prereqs` | no | ids of modules this one builds on; they must come earlier. Drives the "Everything I need for" slice |
 | `lesson` | yes | Markdown-ish text: `**bold**`, `` `code` ``, `-` bullets, 4-space-indented blocks |
 | `key_points` | no | list of strings |
 | `[[resources]]` | no | `kind`, `title`, and `path` (repo-relative, must exist) or `url`; optional `note` |
 | `[[quiz]]` | yes (≥3) | `type = "choice"` with `choices` + `answer` (0-based index); `"short"` with `accept` list; `"open"` with `model_answer`. All need `question` and `explain` |
 | `[[activity]]` | yes | `title`, `steps`; optional `goal`, `experiment`, `reflect` |
 
+To add a goal path, add a `[[path]]` block to [`paths.toml`](./paths.toml) with `id`,
+`title`, `audience`, `description`, `modules` (ids in study order) and optional
+`optional` (ids a learner may skip).
+
 Then check your work:
 
 ```bash
-python learn.py --validate         # structure, quiz answers, local paths
+python learn.py --validate         # structure, quiz answers, local paths, tags, prereqs, paths.toml
 python learn.py --module <your-id> # try it
 ```

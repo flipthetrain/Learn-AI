@@ -1,8 +1,10 @@
 id = "reasoning-models"
 order = 19
-level = "Graduate"
+level = "Advanced Topics"
 title = "Reasoning Models and Test-Time Compute"
 minutes = 75
+tags = ["reasoning", "training", "llm-apps", "papers"]
+prereqs = ["alignment", "prompt-engineering"]
 summary = "From chain-of-thought prompting to RL-trained models that think before they answer."
 
 lesson = """
